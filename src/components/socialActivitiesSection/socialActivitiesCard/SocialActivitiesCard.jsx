@@ -3,7 +3,7 @@ import React from 'react'
 
 const SocialActivitiesCard = ({activityData}) => {
   return (
-    <div className="card shadow rounded mx-auto cursor-pointer group transition-all hover:shadow-lg">
+    <div className="card shadow rounded mx-auto cursor-pointer group transition-all hover:shadow-lg border-2 border-green-500">
       <div className="img flex justify-center max-h-[300px] overflow-hidden">
         <Image
           src={activityData.image}
