@@ -1,28 +1,46 @@
 "use client";
-import React from "react";
+import { motion} from "framer-motion";
 import Link from "next/link";
 
-const GreenBanner = ({ data }) => {
-  const { title, description, btnText, btnHref } = data;
+const GreenBanner = () => {
+  const fadeIn = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: { duration: 0.6 }
+    }
+  }
+
   return (
-    <section className="pb-20 dark:bg-slate-600 dark:text-slate-100">
-      <div className="container mx-auto px-20 py-20 bgLinearGreen rounded-sm">
-        {/* Here class: bgLinearGreen is a Custom Class, defined in globals.css */}
-        <h2 className="text-3xl sm:text-4xl font-medium mb-5 text-center sm:text-start">
-          {title}
-        </h2>
-        <p className="font-light mb-8 text-justify lg:w-4/5">{description}</p>
-        <div className="btnBox text-center sm:text-start">
-          <Link
-            href={btnHref}
-            className="bg-slate-200 px-5 py-2 text-slate-800 rounded-sm transition-all border border-transparent hover:text-slate-200 hover:border-slate-200 hover:bg-transparent"
-            data-abc={true}
+    <section className="py-16 md:py-24 bg-white dark:bg-gray-900">
+        <div className="container mx-auto px-4">
+          <motion.div 
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeIn}
+            className="bg-[#206645] dark:bg-[#206645]/80 rounded-2xl overflow-hidden shadow-xl"
           >
-            {btnText}
-          </Link>
+            <div className="p-8 md:p-12 text-center">
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+                Join Poland's first platform for elderly support
+              </h2>
+              <p className="text-white/80 mb-8 max-w-2xl mx-auto text-lg">
+                The smart way to organize elderly care. One platform. All the help you need.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/add-list" className="inline-flex items-center justify-center px-6 py-3 bg-white text-[#206645] font-medium rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                  Add your listing
+                </Link>
+                <Link href="/search-care" className="inline-flex items-center justify-center px-6 py-3 border-2 border-white text-white font-medium rounded-lg hover:bg-white/10 transition-colors duration-300">
+                  Search for care
+                </Link>
+              </div>
+            </div>
+          </motion.div>
         </div>
-      </div>
-    </section>
+      </section>
   );
 };
 
