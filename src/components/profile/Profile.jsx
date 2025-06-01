@@ -13,7 +13,6 @@ import { db } from "@/firebase/firestore";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLang } from "@/contexts/LangContext";
 import Loading from "@/app/loading";
-import Link from "next/link";
 import {
   MapPin,
   Phone,
@@ -33,6 +32,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import EditProfileModal from "./EditProfileModal";
+import EditDescriptionModal from "./EditDescriptionModal";
 
 export default function ProfileComponent() {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
@@ -42,6 +42,7 @@ export default function ProfileComponent() {
   const { messages } = useLang();
   const router = useRouter();
   const [openProfileModal, setOpenProfileModal] = useState(false);
+  const [openDescriptionModal, setOpenDescriptionModal] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -90,20 +91,37 @@ export default function ProfileComponent() {
   };
 
   const handleEditProfileSave = async (updatedFields) => {
-    try{
+    try {
       const userDocRef = doc(db, "lists", user.email);
       await updateDoc(userDocRef, {
         ...updatedFields,
-      })
+      });
       toast.success("Profile updated successfully!");
       setUserData((prev) => ({
-        ...prev, ...updatedFields
+        ...prev,
+        ...updatedFields,
       }));
-    } catch(error) {
+    } catch (error) {
       toast.error("Failed to update profile.");
       console.error("Error updating profile:", error);
     }
-    
+  };
+
+  const handleEditDescriptionSave = async (newDescription) => {
+    try {
+      const userDocRef = doc(db, "lists", user.email);
+      await updateDoc(userDocRef, {
+        description: newDescription,
+      });
+      toast.success("Profile updated successfully!");
+      setUserData((prev) => ({
+        ...prev,
+        description: newDescription,
+      }));
+    } catch (error) {
+      toast.error("Failed to update profile.");
+      console.error("Error updating profile:", error);
+    }
   };
 
   const getTypeIcon = (type) => {
@@ -586,10 +604,16 @@ export default function ProfileComponent() {
                     type="button"
                     className="p-2 rounded bg-gray-300 hover:bg-gray-100"
                     aria-label="Edit"
-                    // onClick={handleEdit}
+                    onClick={() => setOpenDescriptionModal(true)}
                   >
                     <Pencil className="w-4 h-4 text-gray-500" />
                   </button>
+                  <EditDescriptionModal
+                    open={openDescriptionModal}
+                    onClose={() => setOpenDescriptionModal(false)}
+                    initialValue={userData.description}
+                    onSave={handleEditDescriptionSave}
+                  />
                 </div>
               </CardHeader>
               <CardContent>
