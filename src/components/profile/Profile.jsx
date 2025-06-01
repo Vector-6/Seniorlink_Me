@@ -32,6 +32,7 @@ import {
   Tags,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import EditProfileModal from "./EditProfileModal";
 
 export default function ProfileComponent() {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
@@ -40,6 +41,7 @@ export default function ProfileComponent() {
   const { user, loading, switchAvatar } = useAuth();
   const { messages } = useLang();
   const router = useRouter();
+  const [openProfileModal, setOpenProfileModal] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -85,6 +87,23 @@ export default function ProfileComponent() {
       toast.error("Failed to update avatar.");
       console.error("Error updating avatar:", error);
     }
+  };
+
+  const handleEditProfileSave = async (updatedFields) => {
+    try{
+      const userDocRef = doc(db, "lists", user.email);
+      await updateDoc(userDocRef, {
+        ...updatedFields,
+      })
+      toast.success("Profile updated successfully!");
+      setUserData((prev) => ({
+        ...prev, ...updatedFields
+      }));
+    } catch(error) {
+      toast.error("Failed to update profile.");
+      console.error("Error updating profile:", error);
+    }
+    
   };
 
   const getTypeIcon = (type) => {
@@ -506,10 +525,22 @@ export default function ProfileComponent() {
                   <Button
                     size="lg"
                     className="bg-[#206645] text-white hover:bg-[#185536] font-semibold shadow-md mt-4 md:mt-0"
+                    onClick={() => setOpenProfileModal(true)}
                   >
                     <Edit className="w-5 h-5 mr-2" />
                     {messages["editprofileTitle"]}
                   </Button>
+                  <EditProfileModal
+                    open={openProfileModal}
+                    onClose={() => setOpenProfileModal(false)}
+                    initialValues={{
+                      city: userData.city || "",
+                      address: userData.address || "",
+                      phone: userData.phone || "",
+                      email: userData.email || "",
+                    }}
+                    onSave={handleEditProfileSave}
+                  />
                 </div>
 
                 <div className="flex flex-wrap gap-4 text-base text-gray-700">
@@ -548,7 +579,7 @@ export default function ProfileComponent() {
               <CardHeader>
                 <div className="flex items-center justify-between w-full">
                   <CardTitle className="flex items-center gap-2">
-                    <Users className="w-5 h-5 text-[#206645]" />
+                    <Tag className="w-5 h-5 text-[#206645]" />
                     {messages["descriptionTitle"]}
                   </CardTitle>
                   <button
