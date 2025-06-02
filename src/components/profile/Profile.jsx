@@ -37,6 +37,7 @@ import EditProfileModal from "./EditProfileModal";
 import EditDescriptionModal from "./EditDescriptionModal";
 import EditReviewModal from "./EditReviewModal";
 import DeleteConfirmModal from "./DeleteConfirmModal";
+import EditProfessionalModal from "./EditProfessionalModal";
 
 export default function ProfileComponent() {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
@@ -50,6 +51,7 @@ export default function ProfileComponent() {
   const [openReviewModal, setOpenReviewModal] = useState(false);
   const [editReviewIndex, setEditReviewIndex] = useState(null);
   const [openDeleteReviewModal, setOpenDeleteReviewModal] = useState(false);
+  const [openProfessionalDetail, setOpenProfessionalDetail] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -179,6 +181,22 @@ export default function ProfileComponent() {
       console.error("Error updating profile:", error);
     }
   };
+
+  const handleEditProfessionalDetail = async (newUserData) => {
+    try {
+      const userDocRef = doc(db, "lists", user.email);
+  
+      await updateDoc(userDocRef, {
+        ...newUserData
+      });
+  
+      toast.success("Profile updated successfully!");
+      setUserData(newUserData);
+    } catch (error) {
+      toast.error("Failed to update profile.");
+      console.error("Error updating profile:", error);
+    }
+  }
 
   const getTypeIcon = (type) => {
     switch (type) {
@@ -691,10 +709,16 @@ export default function ProfileComponent() {
                     type="button"
                     className="p-2 rounded bg-gray-300 hover:bg-gray-100"
                     aria-label="Edit"
-                    // onClick={handleEdit} // Replace with your edit handler
+                    onClick={() => setOpenProfessionalDetail(true)} // Replace with your edit handler
                   >
                     <Pencil className="w-4 h-4 text-gray-500" />
                   </button>
+                  <EditProfessionalModal
+                    open={openProfessionalDetail}
+                    onClose={() => setOpenProfessionalDetail(false)}
+                    initialValues={userData}
+                    onSave={handleEditProfessionalDetail}
+                  />
                 </div>
               </CardHeader>
               {renderDynamicContent()}
