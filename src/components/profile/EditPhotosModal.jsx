@@ -14,19 +14,20 @@ export default function EditPhotosModal({
   onSave,
 }) {
   const [photos, setPhotos] = useState([]);
+  const [currentphotos, setCurrentPhotos] = useState(initialValues);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { messages } = useLang();
   const fileInputRef = useRef(null);
   const [errors, setErrors] = useState({});
   const [photoPreview, setPhotoPreview] = useState(initialValues);
-  const {user} = useAuth();
+  const { user } = useAuth();
 
   const handleChange = (e) => {
     setFields({ ...fields, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async () => {
-    console.log("hahahah")
+    console.log("hahahah");
     if (true) {
       setIsSubmitting(true);
 
@@ -45,14 +46,13 @@ export default function EditPhotosModal({
 
         // Prepare data for Firestore
         const submissionData = {
-          photos: [...initialValues, ...photoURLs],
+          photos: [...currentphotos, ...photoURLs],
         };
 
         // Add document to Firestore
         await updateDoc(doc(db, "lists", user.email), submissionData);
         setPhotoPreview(submissionData.photos);
         setPhotos([]);
-
       } catch (error) {
         console.error("Error submitting form:", error);
         setErrors({ submit: "Failed to submit the form. Please try again." });
@@ -86,13 +86,20 @@ export default function EditPhotosModal({
   };
 
   const removePhoto = (index) => {
+    const length = currentphotos.length;
     const updatedPhotos = [...photos];
     const updatedPreviews = [...photoPreview];
+    const updatedcurrentphotos = [...currentphotos];
 
-    updatedPhotos.splice(index, 1);
-    URL.revokeObjectURL(updatedPreviews[index]); // Clean up the URL
-    updatedPreviews.splice(index, 1);
-
+    if (index < length) {
+      updatedcurrentphotos.splice(index, 1);
+      updatedPreviews.splice(index, 1);
+    } else {
+      updatedPhotos.splice(index - length, 1);
+      URL.revokeObjectURL(updatedPreviews[index]); // Clean up the URL
+      updatedPreviews.splice(index, 1);
+    }
+    setCurrentPhotos(updatedcurrentphotos);
     setPhotos(updatedPhotos);
     setPhotoPreview(updatedPreviews);
   };

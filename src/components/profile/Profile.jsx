@@ -203,12 +203,12 @@ export default function ProfileComponent() {
   const handleEditPhotosSave = async (newPhotos) => {
     try {
       toast.success("Profile updated successfully!");
-      setUserData({...userData, photos: newPhotos});
+      setUserData({ ...userData, photos: newPhotos });
     } catch (error) {
       toast.error("Failed to update profile.");
       console.error("Error updating profile:", error);
     }
-  }
+  };
 
   const getTypeIcon = (type) => {
     switch (type) {
