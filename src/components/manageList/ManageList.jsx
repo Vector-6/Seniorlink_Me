@@ -24,6 +24,7 @@ const ManageListPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // State for modals and actions
   const [selectedListing, setSelectedListing] = useState(null);
@@ -33,6 +34,40 @@ const ManageListPage = () => {
   const [editFormData, setEditFormData] = useState(null);
   const { user, loading } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user.email) {
+      router.push("/signin");
+    }
+    const fetchAdminStatus = async () => {
+      if (user) {
+        try {
+          const userDocRef = doc(db, "users", user.email);
+          const userDocSnap = await getDoc(userDocRef);
+          if (userDocSnap.exists()) {
+            const userData = userDocSnap.data();
+            setIsAdmin(userData.isAdministrator === true);
+            if (userData.isAdministrator === false) {
+              console.log("isadmin")
+              router.push("/");
+            }
+          } else {
+            setIsAdmin(false);
+            router.push("/");
+          }
+        } catch (error) {
+          console.error("Error fetching admin status:", error);
+          setIsAdmin(false);
+          router.push("/");
+        }
+      } else {
+        setIsAdmin(false);
+        router.push("/");
+      }
+    };
+
+    fetchAdminStatus();
+  }, [user, loading, router]);
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -77,11 +112,7 @@ const ManageListPage = () => {
     fetchListings();
   }, []);
 
-  useEffect(() => {
-    if (!loading && !user.email) {
-      router.push("/signin");
-    }
-  }, [user, loading, router]);
+  
 
   // Apply filters
   useEffect(() => {
