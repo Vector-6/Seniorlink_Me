@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { useLang } from "@/contexts/LangContext";
 
 export default function EditDescriptionModal({ open, onClose, initialValue = "", onSave }) {
   const [description, setDescription] = useState(initialValue);
+  const {messages} = useLang();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -19,7 +21,7 @@ export default function EditDescriptionModal({ open, onClose, initialValue = "",
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
       <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
-        <h2 className="text-xl font-semibold mb-4">Edit Description</h2>
+        <h2 className="text-xl font-semibold mb-4">{messages['editdescriptionTitle']}</h2>
         <form onSubmit={handleSubmit}>
           <textarea
             className="w-full border rounded px-3 py-2 min-h-[100px]"
@@ -33,13 +35,13 @@ export default function EditDescriptionModal({ open, onClose, initialValue = "",
               className="px-4 py-2 rounded border"
               onClick={onClose}
             >
-              Cancel
+              {messages['cancelTitle']}
             </button>
             <button
               type="submit"
               className="px-4 py-2 rounded bg-[#206645] text-white font-semibold"
             >
-              Save
+              {messages['saveTitle']}
             </button>
           </div>
         </form>

@@ -369,5 +369,8 @@
   "showTitle": "Pokaż",
   "rejectTitle": "Odrzuć",
   "copiedTitle": "Skopiowano",
-  "providerdetailsTitle": "Informacje o usługodawcy"
+  "providerdetailsTitle": "Informacje o usługodawcy",
+  "deletereviewTitle": "Usuń recenzję",
+  "deletereviewContent": "Czy na pewno chcesz usunąć tę recenzję?",
+  "editdescriptionTitle": "Edytuj opis"
 }

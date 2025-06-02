@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import { useLang } from "@/contexts/LangContext";
 
 export default function EditProfileModal({ open, onClose, initialValues = {}, onSave }) {
+  const {messages} = useLang();
   const [fields, setFields] = useState({
     city: initialValues.city || "",
     address: initialValues.address || "",
@@ -23,10 +25,10 @@ export default function EditProfileModal({ open, onClose, initialValues = {}, on
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
       <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
-        <h2 className="text-xl font-semibold mb-4">Edit Profile</h2>
+        <h2 className="text-xl font-semibold mb-4">{messages['editprofileTitle']}</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">City</label>
+            <label className="block text-sm font-medium mb-1">{messages['cityLabel']}</label>
             <input
               type="text"
               name="city"
@@ -37,7 +39,7 @@ export default function EditProfileModal({ open, onClose, initialValues = {}, on
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Address</label>
+            <label className="block text-sm font-medium mb-1">{messages['addressLabel']}</label>
             <input
               type="text"
               name="address"
@@ -48,7 +50,7 @@ export default function EditProfileModal({ open, onClose, initialValues = {}, on
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Phone</label>
+            <label className="block text-sm font-medium mb-1">{messages['phoneTitle']}</label>
             <input
               type="tel"
               name="phone"
@@ -75,13 +77,13 @@ export default function EditProfileModal({ open, onClose, initialValues = {}, on
               className="px-4 py-2 rounded border"
               onClick={onClose}
             >
-              Cancel
+              {messages['cancelTitle']}
             </button>
             <button
               type="submit"
               className="px-4 py-2 rounded bg-[#206645] text-white font-semibold"
             >
-              Save
+              {messages['saveTitle']}
             </button>
           </div>
         </form>

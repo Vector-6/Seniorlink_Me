@@ -881,13 +881,13 @@ export default function EditProfessionalModal({
               className="px-4 py-2 rounded border"
               onClick={onClose}
             >
-              Cancel
+              {messages['cancelTitle']}
             </button>
             <button
               onClick={() => handleSubmit()}
               className="px-4 py-2 rounded bg-[#206645] text-white font-semibold"
             >
-              Save
+              {messages['saveTitle']}
             </button>
           </div>
       </div>

@@ -8,6 +8,7 @@ import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { Separator } from "../ui/separator";
 
 const ManageListPage = () => {
   // State for listings data
@@ -15,6 +16,7 @@ const ManageListPage = () => {
   const [listings, setListings] = useState([]);
   const [filteredListings, setFilteredListings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmiting, setIsSubmiting] = useState(false);
 
   // State for filters and pagination
   const [statusFilter, setStatusFilter] = useState("all");
@@ -212,16 +214,36 @@ const ManageListPage = () => {
   };
 
   // Handle edit form submission
-  const handleEditSubmit = (e) => {
+  const handleEditSubmit = async (e) => {
     e.preventDefault();
+
+    const updatedData = {
+      name: editFormData.name,
+      email: editFormData.contactEmail,
+      phone: editFormData.contactPhone,
+      address: editFormData.address,
+      city: editFormData.city,
+      description: editFormData.description,
+    };
+    setIsSubmiting(true);
+    const userDocRef = doc(db, "users", editFormData.id);
+    await updateDoc(userDocRef, {
+      status: editFormData.status,
+    });
+
+    const listDocRef = doc(db, "lists", editFormData.id);
+    await updateDoc(listDocRef, {
+      ...updatedData,
+    });
 
     const updatedListings = listings.map((listing) =>
       listing.id === editFormData.id ? { ...editFormData } : listing
     );
 
     setListings(updatedListings);
+    setIsSubmiting(false);
     setIsEditModalOpen(false);
-    alert(`Listing #${editFormData.id} has been updated`);
+    toast.success(`Listing ${editFormData.id} has been updated`);
   };
 
   // Render status badge
@@ -327,6 +349,8 @@ const ManageListPage = () => {
         );
 
       case "caregiver":
+      case "nurse":
+      case "volunteer":
         return (
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
@@ -597,7 +621,7 @@ const ManageListPage = () => {
           </div>
 
           {/* Type-specific fields */}
-          {editFormData.type === "careHome" && (
+          {/* {editFormData.type === "careHome" && (
             <div>
               <h3 className="text-lg font-medium text-gray-900">
                 {messages["carehomeinputTitle"]}
@@ -638,9 +662,9 @@ const ManageListPage = () => {
                 </div>
               </div>
             </div>
-          )}
+          )} */}
 
-          {editFormData.type === "caregiver" && (
+          {/* {editFormData.type === "caregiver" && (
             <div>
               <h3 className="text-lg font-medium text-gray-900">
                 {messages["caregiverdetailsTitle"]}
@@ -698,7 +722,7 @@ const ManageListPage = () => {
                 </div>
               </div>
             </div>
-          )}
+          )} */}
 
           {/* Similar sections for transport and store types would go here */}
         </div>
@@ -993,7 +1017,7 @@ const ManageListPage = () => {
                                 d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                               />
                             </svg>
-                            <span>{messages['viewTitle']}</span>
+                            <span>{messages["viewTitle"]}</span>
                           </button>
 
                           <button
@@ -1015,7 +1039,7 @@ const ManageListPage = () => {
                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                               />
                             </svg>
-                            <span>{messages['editTitle']}</span>
+                            <span>{messages["editTitle"]}</span>
                           </button>
 
                           {listing.status === "pending" && (
@@ -1040,7 +1064,7 @@ const ManageListPage = () => {
                                   d="M5 13l4 4L19 7"
                                 />
                               </svg>
-                              <span>{messages['approveTitle']}</span>
+                              <span>{messages["approveTitle"]}</span>
                             </button>
                           )}
 
@@ -1066,7 +1090,7 @@ const ManageListPage = () => {
                                   d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
                                 />
                               </svg>
-                              <span>{messages['hideTitle']}</span>
+                              <span>{messages["hideTitle"]}</span>
                             </button>
                           ) : (
                             listing.status === "hidden" && (
@@ -1097,12 +1121,12 @@ const ManageListPage = () => {
                                     d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                                   />
                                 </svg>
-                                <span>{messages['showTitle']}</span>
+                                <span>{messages["showTitle"]}</span>
                               </button>
                             )
                           )}
 
-                          {(
+                          {
                             <button
                               onClick={() =>
                                 handleStatusChange(listing.id, "rejected")
@@ -1125,9 +1149,9 @@ const ManageListPage = () => {
                                   d="M6 18L18 6M6 6l12 12"
                                 />
                               </svg>
-                              <span>{messages['rejectTitle']}</span>
+                              <span>{messages["rejectTitle"]}</span>
                             </button>
-                          )}
+                          }
                         </div>
                       </td>
                     </tr>
@@ -1278,7 +1302,7 @@ const ManageListPage = () => {
 
       {/* View Modal */}
       {isViewModalOpen && selectedListing && (
-        <div className="fixed z-10 inset-0 overflow-y-auto">
+        <div className="fixed z-50 inset-0 overflow-y-auto">
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div
               className="fixed inset-0 transition-opacity"
@@ -1401,6 +1425,37 @@ const ManageListPage = () => {
                       {/* Dynamic fields based on listing type */}
                       {renderDynamicFields(selectedListing)}
 
+                      {selectedListing.reviews != [] && (
+                        <div className="pt-5">
+                          <h4 className="text-sm font-medium text-gray-500">
+                            Reviews
+                          </h4>
+                          {selectedListing.reviews.map((review, index) => (
+                            <div key={index} className="space-y-2">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="font-medium text-sm">
+                                    {review.name}
+                                  </p>
+                                  <p className="text-xs text-gray-500">
+                                    {review.phone}
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  {/* {renderStars(5)} <b>5.0</b> */}
+                                </div>
+                              </div>
+                              <p className="text-sm text-gray-700 italic">
+                                &quot;{review.text}&quot;
+                              </p>
+                              {index < selectedListing.reviews.length - 1 && (
+                                <Separator />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
                       {/* Photos */}
                       {selectedListing.photos.length > 1 && (
                         <div className="mt-4">
@@ -1504,7 +1559,7 @@ const ManageListPage = () => {
 
       {/* Edit Modal */}
       {isEditModalOpen && editFormData && (
-        <div className="fixed z-10 inset-0 overflow-y-auto">
+        <div className="fixed z-50 inset-0 overflow-y-auto">
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div
               className="fixed inset-0 transition-opacity"
@@ -1567,14 +1622,43 @@ const ManageListPage = () => {
                 <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                   <button
                     type="submit"
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-[#206645] text-base font-medium text-white hover:bg-[#185536] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645] sm:ml-3 sm:w-auto sm:text-sm"
+                    disabled={isSubmiting}
+                    className={`m-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-[#206645] text-white font-medium text-gray-700 hover:bg-green focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645] sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm ${
+                      isSubmiting ? "opacity-75 cursor-not-allowed" : ""
+                    }`}
                   >
-                    {messages["savechangesTitle"]}
+                    {isSubmiting ? (
+                      <span className="flex items-center justify-center">
+                        <svg
+                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          ></path>
+                        </svg>
+                        {messages["savechangesTitle"]}
+                      </span>
+                    ) : (
+                      messages["savechangesTitle"]
+                    )}
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsEditModalOpen(false)}
-                    className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645] sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                    className="m-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645] sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
                   >
                     {messages["cancelTitle"]}
                   </button>
@@ -1642,7 +1726,9 @@ const ManageListPage = () => {
               <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                 <button
                   type="button"
-                  onClick={() => handleStatusChange(selectedListing.id, "deleted")}
+                  onClick={() =>
+                    handleStatusChange(selectedListing.id, "deleted")
+                  }
                   className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm"
                 >
                   Delete

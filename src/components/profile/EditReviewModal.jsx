@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from "react";
+import { useLang } from "@/contexts/LangContext";
 
-export default function EditReviewModal({ open, onClose, initialValues = {}, onSave }) {
+export default function EditReviewModal({
+  open,
+  onClose,
+  initialValues = {},
+  onSave,
+}) {
+  const { messages } = useLang();
   const [fields, setFields] = useState({
     name: "",
     phone: "",
@@ -37,7 +44,7 @@ export default function EditReviewModal({ open, onClose, initialValues = {}, onS
         </h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Name</label>
+            <label className="block text-sm font-medium mb-1">{messages['nameTitle']}</label>
             <input
               type="text"
               name="name"
@@ -48,7 +55,7 @@ export default function EditReviewModal({ open, onClose, initialValues = {}, onS
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Phone</label>
+            <label className="block text-sm font-medium mb-1">{messages['phoneTitle']}</label>
             <input
               type="tel"
               name="phone"
@@ -59,7 +66,7 @@ export default function EditReviewModal({ open, onClose, initialValues = {}, onS
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Review</label>
+            <label className="block text-sm font-medium mb-1">{messages['reviewLabel']}</label>
             <textarea
               name="text"
               value={fields.text}
@@ -74,13 +81,13 @@ export default function EditReviewModal({ open, onClose, initialValues = {}, onS
               className="px-4 py-2 rounded border"
               onClick={onClose}
             >
-              Cancel
+              {messages['cancelTitle']}
             </button>
             <button
               type="submit"
               className="px-4 py-2 rounded bg-[#206645] text-white font-semibold"
             >
-              Save
+              {messages['saveTitle']}
             </button>
           </div>
         </form>

@@ -800,7 +800,7 @@ export default function ProfileComponent() {
                       onClick={() => setOpenPhotosModal(true)}
                       className={`aspect-square rounded-md overflow-hidden border-2 transition-colors`}
                     >
-                      <u>Upload Photos</u>
+                      <u>{messages['uploadphotosTitle']}</u>
                     </button>
                     <EditPhotosModal
                       open={openPhotosModal}
