@@ -29,10 +29,14 @@ import {
   Pencil,
   Tag,
   Tags,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import EditProfileModal from "./EditProfileModal";
 import EditDescriptionModal from "./EditDescriptionModal";
+import EditReviewModal from "./EditReviewModal";
+import DeleteConfirmModal from "./DeleteConfirmModal";
 
 export default function ProfileComponent() {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
@@ -43,6 +47,9 @@ export default function ProfileComponent() {
   const router = useRouter();
   const [openProfileModal, setOpenProfileModal] = useState(false);
   const [openDescriptionModal, setOpenDescriptionModal] = useState(false);
+  const [openReviewModal, setOpenReviewModal] = useState(false);
+  const [editReviewIndex, setEditReviewIndex] = useState(null);
+  const [openDeleteReviewModal, setOpenDeleteReviewModal] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -117,6 +124,55 @@ export default function ProfileComponent() {
       setUserData((prev) => ({
         ...prev,
         description: newDescription,
+      }));
+    } catch (error) {
+      toast.error("Failed to update profile.");
+      console.error("Error updating profile:", error);
+    }
+  };
+
+  const handleEditReview = async (newReview) => {
+    try {
+      const userDocRef = doc(db, "lists", user.email);
+      await updateDoc(userDocRef, {
+        reviews: [...userData.reviews, newReview],
+      });
+      toast.success("Profile updated successfully!");
+      setUserData((prev) => ({
+        ...prev,
+        reviews: [...userData.reviews, newReview],
+      }));
+    } catch (error) {
+      toast.error("Failed to update profile.");
+      console.error("Error updating profile:", error);
+    }
+  };
+
+  const handleReviewAdd = () => {
+    setEditReviewIndex(null);
+    setOpenReviewModal(true);
+  };
+
+  const handleReviewEdit = (index) => {
+    setEditReviewIndex(index);
+    setOpenReviewModal(true);
+  };
+
+  const handleDeleteReview = async (index) => {
+    try {
+      const userDocRef = doc(db, "lists", user.email);
+  
+      // Create a new array without the deleted review (do NOT use splice here)
+      const newReviews = userData.reviews.filter((_, i) => i !== index);
+  
+      await updateDoc(userDocRef, {
+        reviews: newReviews,
+      });
+  
+      toast.success("Profile updated successfully!");
+      setUserData((prev) => ({
+        ...prev,
+        reviews: newReviews,
       }));
     } catch (error) {
       toast.error("Failed to update profile.");
@@ -742,11 +798,11 @@ export default function ProfileComponent() {
                   </CardTitle>
                   <button
                     type="button"
-                    className="p-2 rounded bg-gray-300 hover:bg-gray-100"
-                    aria-label="Edit"
-                    // onClick={handleEdit} // Replace with your edit handler
+                    className="p-2 rounded bg-green-500 hover:bg-green-700"
+                    aria-label="Add"
+                    onClick={handleReviewAdd}
                   >
-                    <Pencil className="w-4 h-4 text-gray-500" />
+                    <Plus className="w-4 h-4 text-white" />
                   </button>
                 </div>
               </CardHeader>
@@ -758,7 +814,33 @@ export default function ProfileComponent() {
                         <p className="font-medium text-sm">{review.name}</p>
                         <p className="text-xs text-gray-500">{review.phone}</p>
                       </div>
-                      <div className="flex">{renderStars(5)}</div>
+                      <div className="flex items-center gap-2">
+                        {renderStars(5)} <b>5.0</b>
+                        {/* <button
+                          type="button"
+                          className="p-1 rounded hover:bg-gray-100"
+                          aria-label="Edit"
+                          onClick={() => handleReviewEdit(index)}
+                        >
+                          <Pencil className="w-4 h-4 text-gray-500" />
+                        </button> */}
+                        <button
+                          type="button"
+                          className="p-1 rounded hover:bg-gray-100"
+                          aria-label="Delete"
+                          onClick={() => {
+                            setEditReviewIndex(index);
+                            setOpenDeleteReviewModal(true);
+                          }}
+                        >
+                          <Trash2 className="w-4 h-4 text-red-500" />
+                        </button>
+                        <DeleteConfirmModal
+                          open={openDeleteReviewModal}
+                          onClose={() => setOpenDeleteReviewModal(false)}
+                          onConfirm={() => handleDeleteReview(editReviewIndex)}
+                        />
+                      </div>
                     </div>
                     <p className="text-sm text-gray-700 italic">
                       &quot;{review.text}&quot;
@@ -766,15 +848,24 @@ export default function ProfileComponent() {
                     {index < userData.reviews.length - 1 && <Separator />}
                   </div>
                 ))}
-
-                <Button
+                {/* <Button
                   variant="ghost"
                   className="w-full text-[#206645] hover:bg-[#206645]/10"
                 >
                   {messages["viewallreviewsTitle"]}
-                </Button>
+                </Button> */}
               </CardContent>
             </Card>
+            <EditReviewModal
+              open={openReviewModal}
+              onClose={() => setOpenReviewModal(false)}
+              initialValues={
+                editReviewIndex !== null
+                  ? userData.reviews[editReviewIndex]
+                  : {}
+              }
+              onSave={handleEditReview}
+            />
           </div>
         </div>
       </div>
