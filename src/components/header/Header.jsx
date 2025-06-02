@@ -6,7 +6,7 @@ import Nav from "./nav/Nav";
 import PrimaryButton from "../primaryButton/PrimaryButton";
 import MenuButton from "./menuButton/MenuButton";
 import Logo from "./logo/Logo";
-import { User, Users, FilePlus, LogOut, ChevronDown } from "lucide-react";
+import { User, Users, FilePlus, LogOut, ChevronDown, MessagesSquare } from "lucide-react";
 import { useLang } from "@/contexts/LangContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { signOut } from "firebase/auth";
@@ -148,6 +148,16 @@ const Header = () => {
                       >
                         <Users size={16} className="text-[#0077C8]" />
                         <span>{messages["managelistTitle"]}</span>
+                      </Link>
+                    )}
+
+                    {isAdmin && (
+                      <Link
+                        href="/admin-messages"
+                        className="flex items-center gap-2 px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+                      >
+                        <MessagesSquare size={16} className="text-[#0077C8]" />
+                        <span>{messages["messagesTitle"]}</span>
                       </Link>
                     )}
 

@@ -372,5 +372,6 @@
   "providerdetailsTitle": "Informacje o usługodawcy",
   "deletereviewTitle": "Usuń recenzję",
   "deletereviewContent": "Czy na pewno chcesz usunąć tę recenzję?",
-  "editdescriptionTitle": "Edytuj opis"
+  "editdescriptionTitle": "Edytuj opis",
+  "messagesTitle": "Wiadomości"
 }
