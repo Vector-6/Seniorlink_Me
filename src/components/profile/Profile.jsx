@@ -38,6 +38,7 @@ import EditDescriptionModal from "./EditDescriptionModal";
 import EditReviewModal from "./EditReviewModal";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 import EditProfessionalModal from "./EditProfessionalModal";
+import EditPhotosModal from "./EditPhotosModal";
 
 export default function ProfileComponent() {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
@@ -52,6 +53,7 @@ export default function ProfileComponent() {
   const [editReviewIndex, setEditReviewIndex] = useState(null);
   const [openDeleteReviewModal, setOpenDeleteReviewModal] = useState(false);
   const [openProfessionalDetail, setOpenProfessionalDetail] = useState(false);
+  const [openPhotosModal, setOpenPhotosModal] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -163,14 +165,14 @@ export default function ProfileComponent() {
   const handleDeleteReview = async (index) => {
     try {
       const userDocRef = doc(db, "lists", user.email);
-  
+
       // Create a new array without the deleted review (do NOT use splice here)
       const newReviews = userData.reviews.filter((_, i) => i !== index);
-  
+
       await updateDoc(userDocRef, {
         reviews: newReviews,
       });
-  
+
       toast.success("Profile updated successfully!");
       setUserData((prev) => ({
         ...prev,
@@ -185,13 +187,23 @@ export default function ProfileComponent() {
   const handleEditProfessionalDetail = async (newUserData) => {
     try {
       const userDocRef = doc(db, "lists", user.email);
-  
+
       await updateDoc(userDocRef, {
-        ...newUserData
+        ...newUserData,
       });
-  
+
       toast.success("Profile updated successfully!");
       setUserData(newUserData);
+    } catch (error) {
+      toast.error("Failed to update profile.");
+      console.error("Error updating profile:", error);
+    }
+  };
+
+  const handleEditPhotosSave = async (newPhotos) => {
+    try {
+      toast.success("Profile updated successfully!");
+      setUserData({...userData, photos: newPhotos});
     } catch (error) {
       toast.error("Failed to update profile.");
       console.error("Error updating profile:", error);
@@ -727,6 +739,14 @@ export default function ProfileComponent() {
             {/* Photo Gallery */}
             <Card className="relative">
               {/* Set Avatar Button */}
+
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Camera className="w-5 h-5 text-[#206645]" />
+                  {messages["photogalleryTitle"]}
+                </CardTitle>
+              </CardHeader>
+
               <button
                 onClick={() => {
                   updateAvatar(activePhotoIndex);
@@ -739,13 +759,6 @@ export default function ProfileComponent() {
               >
                 {messages["setavatarTitle"]}
               </button>
-
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Camera className="w-5 h-5 text-[#206645]" />
-                  {messages["photogalleryTitle"]}
-                </CardTitle>
-              </CardHeader>
 
               <CardContent>
                 <div className="space-y-4">
@@ -783,6 +796,18 @@ export default function ProfileComponent() {
                         />
                       </button>
                     ))}
+                    <button
+                      onClick={() => setOpenPhotosModal(true)}
+                      className={`aspect-square rounded-md overflow-hidden border-2 transition-colors`}
+                    >
+                      <u>Upload Photos</u>
+                    </button>
+                    <EditPhotosModal
+                      open={openPhotosModal}
+                      onClose={() => setOpenPhotosModal(false)}
+                      initialValues={userData.photos}
+                      onSave={handleEditPhotosSave}
+                    />
                   </div>
                 </div>
               </CardContent>
