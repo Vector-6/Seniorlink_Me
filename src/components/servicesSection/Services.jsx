@@ -59,7 +59,7 @@ const TargetAudienceSection = () => {
 
   const services = [
     {
-      href: "/search-care/care_home",
+      href: "/search-care/careHome",
       label: messages["findhomeTitle"],
       img: "/images/knitting.jpeg",
     },
@@ -69,7 +69,7 @@ const TargetAudienceSection = () => {
       img: "/images/asdaught.jpeg",
     },
     {
-      href: "/search-care/carenurse",
+      href: "/search-care/nurse",
       label: messages["findnurseTitle"],
       img: "/images/medicalquest.jpeg",
     },

@@ -13,13 +13,17 @@ import {
 import { db } from "@/firebase/firestore";
 import ContactModal from "./ContactModal";
 import DetailsModal from "./DetailsModal";
+import { useSearchParams } from 'next/navigation';
 
 // SearchCare Component - A standalone component for searching care services
 const SearchCare = ({ category = "all" }) => {
   // State for search and filters
+  const searchParams = useSearchParams();
+  const searchValue = searchParams.get('searchValue') || '';
+  const locationValue = searchParams.get('locationValue') || '';
   const { messages } = useLang();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [location, setLocation] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchValue);
+  const [location, setLocation] = useState(locationValue);
   const [providerType, setProviderType] = useState(category);
   const [sortBy, setSortBy] = useState("relevance");
   const [viewMode, setViewMode] = useState("list");
@@ -81,7 +85,7 @@ const SearchCare = ({ category = "all" }) => {
           .filter((item) => item !== null);
         console.log(data);
         // setFilteredResults(data);
-        resetFilters();
+        // resetFilters();
         setListings(data);
       } catch (error) {
         console.error("Error fetching listings:", error);

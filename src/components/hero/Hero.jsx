@@ -4,11 +4,32 @@ import styles from "./hero.module.css";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { useLang } from "@/contexts/LangContext";
+import { useRouter } from "next/navigation";
 
-const Hero = ({ initialLocation = "Kraków" }) => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [location, setLocation] = useState(initialLocation);
+const Hero = () => {
+  const [searchQuery, setSearchQuery] = useState({
+    searchValue: "",
+    locationValue: ""
+  });
   const {messages} = useLang();
+  const router = useRouter();
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setSearchQuery((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault(); // Prevent form submission if inside a form
+      router.push(
+        `/search-care?searchValue=${encodeURIComponent(searchQuery.searchValue)}&locationValue=${encodeURIComponent(searchQuery.locationValue)}`
+      );
+    }
+  };
 
   return (
     <section className={`${styles.bg} mt-16`}>
@@ -37,9 +58,11 @@ const Hero = ({ initialLocation = "Kraków" }) => {
               </div>
               <input
                 type="text"
+                name="searchValue"
                 placeholder={messages['searchPlaceholder']}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={searchQuery.searchValue}
+                onChange={(e) => handleChange(e)}
+                onKeyDown={handleKeyDown}
                 className="pl-10 pr-4 py-3 w-full rounded-lg sm:rounded-l-lg sm:rounded-r-none border border-gray-300 focus:ring-2 focus:ring-[#206645] focus:border-[#206645] outline-none"
               />
             </div>
@@ -54,9 +77,11 @@ const Hero = ({ initialLocation = "Kraków" }) => {
               </div>
               <input
                 type="text"
+                name="locationValue"
                 placeholder={messages['locationPlaceholder']}
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
+                value={searchQuery.locationValue}
+                onChange={(e) => handleChange(e)}
+                onKeyDown={handleKeyDown}
                 className="pl-10 pr-4 py-3 w-full rounded-lg sm:rounded-l-none sm:rounded-r-lg border border-gray-300 focus:ring-2 focus:ring-[#206645] focus:border-[#206645] outline-none"
               />
             </div>
