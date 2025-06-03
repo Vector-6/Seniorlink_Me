@@ -385,5 +385,8 @@
   "must8characters": "Musi mieć co najmniej 8 znaków",
   "agreecreateaccountTitle": "Rejestrując się, zgadzasz się na nasze Warunki korzystania z usługi i Politykę prywatności",
   "alreadyhaveaccountTitle": "Masz już konto?",
-  "fillallfieldsTitle": "Proszę wypełnić wszystkie pola"
+  "fillallfieldsTitle": "Proszę wypełnić wszystkie pola",
+  "settingTitle": "Ustawienia",
+  "adminsettingsTitle": "Ustawienia platformy administracyjnej",
+  "supportcontactTitle": "Kontakt z pomocą"
 }

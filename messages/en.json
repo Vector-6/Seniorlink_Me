@@ -385,5 +385,8 @@
   "must8characters": "Must be at least 8 characters",
   "agreecreateaccountTitle": "By signing up, you agree to our Terms of Service and Privacy Policy",
   "alreadyhaveaccountTitle": "Already have an account?",
-  "fillallfieldsTitle": "Please fill in all fields"
+  "fillallfieldsTitle": "Please fill in all fields",
+  "settingTitle": "Settings",
+  "adminsettingsTitle": "Admin Platform Settings",
+  "supportcontactTitle": "Support Contact"
 }
