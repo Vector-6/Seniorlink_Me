@@ -15,7 +15,7 @@ import {
 import Loading from "@/app/loading";
 
 export default function SettingsComponent() {
-  var initialSettings = {};
+  const [initialSettings, setInitialSettings] = useState({});
   const [settings, setSettings] = useState(initialSettings);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -32,7 +32,7 @@ export default function SettingsComponent() {
         // Combine data from both collections
         const data = settingsDocSnap.data();
         console.log(data);
-        initialSettings = data;
+        setInitialSettings(data);
         setSettings(data);
       } catch (error) {
         console.error("Error fetching listings:", error);
@@ -51,13 +51,6 @@ export default function SettingsComponent() {
   // Handle input changes
   const handleChange = (e) => {
     setSettings({ ...settings, [e.target.name]: e.target.value });
-    setSuccess(false);
-    setError("");
-  };
-
-  // Handle toggle switches
-  const handleToggle = (key) => {
-    setSettings({ ...settings, [key]: !settings[key] });
     setSuccess(false);
     setError("");
   };
