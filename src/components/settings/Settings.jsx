@@ -13,6 +13,8 @@ import {
   deleteDoc,
 } from "firebase/firestore";
 import Loading from "@/app/loading";
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
 export default function SettingsComponent() {
   const [initialSettings, setInitialSettings] = useState({});
@@ -22,6 +24,42 @@ export default function SettingsComponent() {
   const [error, setError] = useState("");
   const { messages } = useLang();
   const [isLoading, setIsLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const {user} = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user.email) {
+      router.push("/signin");
+    }
+    const fetchAdminStatus = async () => {
+      if (user) {
+        try {
+          const userDocRef = doc(db, "users", user.email);
+          const userDocSnap = await getDoc(userDocRef);
+          if (userDocSnap.exists()) {
+            const userData = userDocSnap.data();
+            setIsAdmin(userData.isAdministrator === true);
+          } else {
+            setIsAdmin(false);
+            router.push("/");
+          }
+        } catch (error) {
+          console.error("Error fetching admin status:", error);
+          setIsAdmin(false);
+          router.push("/");
+        }
+      } else {
+        setIsAdmin(false);
+        router.push("/");
+      }
+    };
+
+    fetchAdminStatus();
+    // if(!isAdmin) {
+    //     router.push('/');
+    // }
+  }, [user, loading, router]);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -187,7 +225,7 @@ export default function SettingsComponent() {
             disabled={loading}
           >
             <FaTimes />
-            {messages['cancelTitle']}
+            {messages["cancelTitle"]}
           </button>
         </div>
       </form>

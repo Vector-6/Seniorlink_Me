@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Mail, Phone, MapPin, Users, Key } from "lucide-react";
 import Image from "next/image";
 import { useLang } from "@/contexts/LangContext";
@@ -30,6 +30,22 @@ export default function ContactUs() {
     consent: false,
   };
   const [form, setForm] = useState(initialFormData);
+  const [settings, setSettings] = useState({});
+  
+    useEffect(() => {
+      const fetchSettings = async () => {
+        try {
+          const settingsDocRef = doc(db, "settings", "supportTeam_Info");
+          const settingsDocSnap = await getDoc(settingsDocRef);
+          const data = settingsDocSnap.data();
+          setSettings(data);
+        } catch (error) {
+          console.error("Error fetching admin status:", error);
+        }
+      };
+  
+      fetchSettings();
+    }, []);
 
   // Handle input changes
   const handleChange = (e) => {
@@ -108,10 +124,10 @@ export default function ContactUs() {
                       {messages["phoneTitle"]}
                     </h3>
                     <p className="text-lg text-[#206645] dark:text-[#3b9ede] font-medium mt-1">
-                      (555) 123-4567
+                      {settings.phone}
                     </p>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                      Mon-Fri, 8am-6pm
+                      24hr / 7days
                     </p>
                   </div>
                 </div>
@@ -125,7 +141,7 @@ export default function ContactUs() {
                       {messages["emailTitle"]}
                     </h3>
                     <p className="text-lg text-[#206645] dark:text-[#3b9ede] font-medium mt-1">
-                      care@seniorlink.com
+                      {settings.email}
                     </p>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                       {messages["emailContent"]}
@@ -142,9 +158,7 @@ export default function ContactUs() {
                       {messages["locationTitle"]}
                     </h3>
                     <p className="text-gray-600 dark:text-gray-300 mt-1">
-                      123 Care Avenue
-                      <br />
-                      Wellness City, WC 12345
+                      {settings.address}
                     </p>
                   </div>
                 </div>
