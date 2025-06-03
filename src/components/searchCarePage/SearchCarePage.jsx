@@ -13,14 +13,14 @@ import {
 import { db } from "@/firebase/firestore";
 import ContactModal from "./ContactModal";
 import DetailsModal from "./DetailsModal";
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams } from "next/navigation";
 
 // SearchCare Component - A standalone component for searching care services
 const SearchCare = ({ category = "all" }) => {
   // State for search and filters
   const searchParams = useSearchParams();
-  const searchValue = searchParams.get('searchValue') || '';
-  const locationValue = searchParams.get('locationValue') || '';
+  const searchValue = searchParams.get("searchValue") || "";
+  const locationValue = searchParams.get("locationValue") || "";
   const { messages } = useLang();
   const [searchQuery, setSearchQuery] = useState(searchValue);
   const [location, setLocation] = useState(locationValue);
@@ -660,13 +660,14 @@ const SearchCare = ({ category = "all" }) => {
                         <div className="flex flex-col md:flex-row">
                           {/* Image */}
                           <div className="md:w-1/3 relative">
-                            <div className="relative h-40 md:h-full">
+                            <div className="relative h-40 md:h-60 w-full overflow-hidden rounded-lg">
                               <Image
                                 src={provider.image || "/placeholder.svg"}
                                 alt={provider.name}
-                                className="w-full h-full"
-                                width={300}
-                                height={200}
+                                fill
+                                className="object-cover object-center"
+                                sizes="(max-width: 768px) 100vw, 33vw"
+                                priority
                               />
                             </div>
                           </div>
@@ -903,7 +904,7 @@ const SearchCare = ({ category = "all" }) => {
                                   isOpen={isDetailsModalOpen}
                                   onClose={() => setIsDetailsModalOpen(false)}
                                   item={selectedDetails}
-                                  title={messages['providerdetailsTitle']}
+                                  title={messages["providerdetailsTitle"]}
                                 />
                               </div>
                             </div>
