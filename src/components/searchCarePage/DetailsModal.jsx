@@ -1,7 +1,27 @@
 import React from "react";
+import { Star } from "lucide-react";
+import { Separator } from "../ui/separator";
+import { useLang } from "@/contexts/LangContext";
 
-export default function DetailsModal({ isOpen, onClose, item, title = "Details" }) {
+export default function DetailsModal({
+  isOpen,
+  onClose,
+  item,
+  title = "Details",
+}) {
+
+    const {messages} = useLang();
   if (!isOpen) return null;
+
+  const renderStars = (rating) =>
+    Array.from({ length: 5 }, (_, i) => (
+      <Star
+        key={i}
+        className={`w-4 h-4 ${
+          i < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+        }`}
+      />
+    ));
 
   return (
     <>
@@ -33,30 +53,62 @@ export default function DetailsModal({ isOpen, onClose, item, title = "Details" 
               viewBox="0 0 24 24"
               stroke="currentColor"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </header>
 
         <div className="p-6 overflow-y-auto h-[calc(100%-64px)] space-y-6">
           <div>
-            <h3 className="text-lg font-medium text-gray-700 mb-1">Name</h3>
+            <h3 className="text-lg font-medium text-gray-700 mb-1">{messages['nameTitle']}</h3>
             <p className="text-gray-900">{item.name}</p>
           </div>
 
           <div>
-            <h3 className="text-lg font-medium text-gray-700 mb-1">Type</h3>
+            <h3 className="text-lg font-medium text-gray-700 mb-1">{messages['typeTitle']}</h3>
             <p className="text-gray-900 capitalize">{item.type}</p>
           </div>
 
           <div>
-            <h3 className="text-lg font-medium text-gray-700 mb-1">Address</h3>
+            <h3 className="text-lg font-medium text-gray-700 mb-1">{messages['addressLabel']}</h3>
             <p className="text-gray-900">{item.address}</p>
           </div>
 
           <div>
-            <h3 className="text-lg font-medium text-gray-700 mb-1">Description</h3>
-            <p className="text-gray-900 whitespace-pre-line">{item.description}</p>
+            <h3 className="text-lg font-medium text-gray-700 mb-1">
+              {messages['descriptionTitle']}
+            </h3>
+            <p className="text-gray-900 whitespace-pre-line">
+              {item.description}
+            </p>
+          </div>
+          <div>
+            <h3 className="text-lg font-medium text-gray-700 mb-1">
+              {messages['reviewsTitle']}
+            </h3>
+            {item.reviews.length !== 0 &&
+              item.reviews.map((review, index) => (
+                <div key={index} className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-medium text-sm">{review.name}</p>
+                      <p className="text-xs text-gray-500">{review.phone}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {renderStars(5)} <b>5.0</b>
+                    </div>
+                  </div>
+                  <p className="text-sm text-gray-700 italic">
+                    &quot;{review.text}&quot;
+                  </p>
+                  {index < item.reviews.length - 1 && <Separator />}
+                </div>
+              ))}
           </div>
         </div>
       </aside>
