@@ -26,7 +26,7 @@ const Hero = () => {
     if (e.key === "Enter") {
       e.preventDefault(); // Prevent form submission if inside a form
       router.push(
-        `/search-care?searchValue=${encodeURIComponent(searchQuery.searchValue)}&locationValue=${encodeURIComponent(searchQuery.locationValue)}`
+        `/search-care/all?searchValue=${encodeURIComponent(searchQuery.searchValue)}&locationValue=${encodeURIComponent(searchQuery.locationValue)}`
       );
     }
   };
