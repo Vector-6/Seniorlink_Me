@@ -4,34 +4,28 @@ import Image from "next/image";
 import { useLang } from "@/contexts/LangContext";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/firebase/firestore";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc, query, orderBy, deleteDoc } from "firebase/firestore";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Separator } from "../ui/separator";
+import { Trash2 } from "lucide-react";
 
 const Messages = () => {
   // State for listings data
   const { messages } = useLang();
-  const [listings, setListings] = useState([]);
-  const [filteredListings, setFilteredListings] = useState([]);
+  const [contacts, setContacts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSubmiting, setIsSubmiting] = useState(false);
 
   // State for filters and pagination
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [isAdmin, setIsAdmin] = useState(false);
 
   // State for modals and actions
-  const [selectedListing, setSelectedListing] = useState(null);
+  const [selectedMessage, setSelectedMessage] = useState(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [editFormData, setEditFormData] = useState(null);
   const { user, loading } = useAuth();
   const router = useRouter();
 
@@ -47,10 +41,6 @@ const Messages = () => {
           if (userDocSnap.exists()) {
             const userData = userDocSnap.data();
             setIsAdmin(userData.isAdministrator === true);
-            if (userData.isAdministrator === false) {
-              console.log("isadmin")
-              router.push("/");
-            }
           } else {
             setIsAdmin(false);
             router.push("/");
@@ -67,41 +57,34 @@ const Messages = () => {
     };
 
     fetchAdminStatus();
+    // if(!isAdmin) {
+    //     router.push('/');
+    // }
   }, [user, loading, router]);
 
   useEffect(() => {
-    const fetchListings = async () => {
+    const fetchContacts = async () => {
       try {
         setIsLoading(true);
-        const querySnapshot1 = await getDocs(collection(db, "lists"));
-        const querySnapshot2 = await getDocs(collection(db, "users"));
+        const messagesRef = collection(db, "messages");
+        const q = query(messagesRef, orderBy("createdAt", "desc"));
+        const querySnapshot = await getDocs(q);
         // Combine data from both collections
-        const data = querySnapshot1.docs.map((doc) => {
-          const userDoc = querySnapshot2.docs.find(
-            (user) => user.id === doc.id
-          );
-          if (!userDoc) return null; // Skip if user not found
+        const data = querySnapshot.docs.map((doc) => {
           return {
             id: doc.id,
-            status: userDoc.data().status,
-            type: doc.data().entryType,
-            name: doc.data().name,
-            contactEmail: doc.data().email,
-            contactPhone: doc.data().phone,
-            address: doc.data().address,
-            city: doc.data().city,
-            description: doc.data().description,
-            reviews: doc.data().reviews || [],
-            mainData: doc.data()[doc.data().entryType] || {},
-            photos: doc.data().photos,
-            avatar: doc.data().avatar,
-            verified: true,
-            createdAt: doc.data().createdAt.toDate().toISOString(),
+            email: doc.data().email,
+            firstName: doc.data().firstName,
+            lastName: doc.data().lastName,
+            inquiryType: doc.data().inquiryType,
+            phone: doc.data().phone,
+            message: doc.data().message,
+            viewed: doc.data().viewed,
+            createdAt: doc.data().createdAt,
           };
         });
         console.log(data);
-        setListings(data);
-        setFilteredListings(data);
+        setContacts(data);
       } catch (error) {
         console.error("Error fetching listings:", error);
       } finally {
@@ -109,223 +92,62 @@ const Messages = () => {
       }
     };
 
-    fetchListings();
+    fetchContacts();
   }, []);
-
-  
-
-  // Apply filters
-  useEffect(() => {
-    let results = [...listings];
-
-    // Filter by status
-    if (statusFilter !== "all") {
-      results = results.filter((listing) => listing.status === statusFilter);
-    }
-
-    // Filter by type
-    if (typeFilter !== "all") {
-      results = results.filter((listing) => listing.type === typeFilter);
-    }
-
-    // Filter by search query
-    if (searchQuery) {
-      results = results.filter(
-        (listing) =>
-          listing.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          listing.contactEmail
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          listing.id.toString().includes(searchQuery)
-      );
-    }
-
-    setFilteredListings(results);
-    setCurrentPage(1); // Reset to first page when filters change
-  }, [statusFilter, typeFilter, searchQuery, listings]);
 
   // Get current listings for pagination
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentListings = filteredListings.slice(
+  const currentContacts = contacts.slice(
     indexOfFirstItem,
     indexOfLastItem
   );
-  const totalPages = Math.ceil(filteredListings.length / itemsPerPage);
+  const totalPages = Math.ceil(contacts.length / itemsPerPage);
 
   // Handle pagination
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
   // Handle status change
-  const handleStatusChange = async (listingId, newStatus) => {
-    const updatedListings = listings.map((listing) =>
-      listing.id === listingId ? { ...listing, status: newStatus } : listing
+  const handleStatusChange = async (contactId, newStatus) => {
+    const updatedContacts = contacts.map((contact) =>
+      contact.id === contactId ? { ...contact, viewed: newStatus } : contact
     );
 
-    const userDocRef = doc(db, "users", listingId);
-    await updateDoc(userDocRef, {
-      status: newStatus,
+    const contactDocRef = doc(db, "messages", contactId);
+    await updateDoc(contactDocRef, {
+      viewed: newStatus,
     });
-    toast.success(`${listingId} ${newStatus}!`);
 
-    setListings(updatedListings);
-
-    // Close any open modals
-    setIsViewModalOpen(false);
-    setIsEditModalOpen(false);
-    setIsDeleteModalOpen(false);
+    setContacts(updatedContacts);
 
     // Show success message
   };
 
-  // Get action name based on status
-  const getStatusActionName = (status) => {
-    switch (status) {
-      case "approved":
-        return "approved";
-      case "pending":
-        return "set to pending";
-      case "hidden":
-        return "hidden";
-      case "rejected":
-        return "rejected";
-      default:
-        return "updated";
-    }
-  };
-
   // Handle delete
-  const handleDelete = (listingId) => {
-    const updatedListings = listings.filter(
-      (listing) => listing.id !== listingId
+  const handleDelete = async (contactId) => {
+    const contactDocRef = doc(db, "messages", contactId);
+    await deleteDoc(contactDocRef);
+
+    const updatedContacts = contacts.filter(
+      (contact) => contact.id !== contactId
     );
-    setListings(updatedListings);
+    setContacts(updatedContacts);
     setIsDeleteModalOpen(false);
-    alert(`Listing #${listingId} has been deleted`);
   };
 
   // Open view modal
-  const openViewModal = (listing) => {
-    setSelectedListing(listing);
+  const openViewModal = (contact) => {
+    setSelectedMessage(contact);
     setIsViewModalOpen(true);
-  };
-
-  // Open edit modal
-  const openEditModal = (listing) => {
-    setSelectedListing(listing);
-    setEditFormData({ ...listing });
-    setIsEditModalOpen(true);
+    handleStatusChange(contact.id, true);
   };
 
   // Open delete modal
-  const openDeleteModal = (listing) => {
-    setSelectedListing(listing);
+  const openDeleteModal = (contact) => {
+    setSelectedMessage(contact);
     setIsDeleteModalOpen(true);
   };
 
-  // Handle edit form changes
-  const handleEditFormChange = (e) => {
-    const { name, value, type, checked } = e.target;
-
-    if (name.includes(".")) {
-      const [parent, child] = name.split(".");
-      setEditFormData({
-        ...editFormData,
-        [parent]: {
-          ...editFormData[parent],
-          [child]: type === "checkbox" ? checked : value,
-        },
-      });
-    } else {
-      setEditFormData({
-        ...editFormData,
-        [name]: type === "checkbox" ? checked : value,
-      });
-    }
-  };
-
-  // Handle edit form submission
-  const handleEditSubmit = async (e) => {
-    e.preventDefault();
-
-    const updatedData = {
-      name: editFormData.name,
-      email: editFormData.contactEmail,
-      phone: editFormData.contactPhone,
-      address: editFormData.address,
-      city: editFormData.city,
-      description: editFormData.description,
-    };
-    setIsSubmiting(true);
-    const userDocRef = doc(db, "users", editFormData.id);
-    await updateDoc(userDocRef, {
-      status: editFormData.status,
-    });
-
-    const listDocRef = doc(db, "lists", editFormData.id);
-    await updateDoc(listDocRef, {
-      ...updatedData,
-    });
-
-    const updatedListings = listings.map((listing) =>
-      listing.id === editFormData.id ? { ...editFormData } : listing
-    );
-
-    setListings(updatedListings);
-    setIsSubmiting(false);
-    setIsEditModalOpen(false);
-    toast.success(`Listing ${editFormData.id} has been updated`);
-  };
-
-  // Render status badge
-  const renderStatusBadge = (status) => {
-    const statusStyles = {
-      pending: "bg-yellow-100 text-yellow-800",
-      approved: "bg-green-100 text-green-800",
-      hidden: "bg-gray-100 text-gray-800",
-      rejected: "bg-red-100 text-red-800",
-      deleted: "bg-red-100 text-red-800",
-    };
-
-    return (
-      <span
-        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusStyles[status]}`}
-      >
-        {status.charAt(0).toUpperCase() + status.slice(1)}
-      </span>
-    );
-  };
-
-  // Render type badge
-  const renderTypeBadge = (type) => {
-    const typeStyles = {
-      careHome: "bg-blue-100 text-blue-800",
-      caregiver: "bg-purple-100 text-purple-800",
-      nurse: "bg-purple-100 text-purple-800",
-      volunteer: "bg-purple-100 text-purple-800",
-      transport: "bg-amber-100 text-amber-800",
-      store: "bg-emerald-100 text-emerald-800",
-      institution: "bg-emerald-100 text-emerald-800",
-    };
-
-    const typeNames = {
-      careHome: messages["carehomeTitle"],
-      caregiver: messages["caregiverTitle"],
-      nurse: messages["nurseTitle"],
-      volunteer: messages["volunteerTitle"],
-      transport: messages["transportTitle"],
-      store: messages["seniorstoreTitle"],
-      institution: messages["findinstitutionTitle"],
-    };
-
-    return (
-      <span
-        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${typeStyles[type]}`}
-      >
-        {typeNames[type]}
-      </span>
-    );
-  };
 
   // Format date
   const formatDate = (dateString) => {
@@ -339,428 +161,6 @@ const Messages = () => {
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
 
-  // Render dynamic fields based on listing type
-  const renderDynamicFields = (listing) => {
-    switch (listing.type) {
-      case "careHome":
-        return (
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["capacityTitle"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.capacity} {messages["residentsTitle"]}
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["monthlypriceLabel"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.monthlyPrice} PLN
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["amenitiesTitle"]}
-              </h4>
-              <div className="mt-1 flex flex-wrap gap-1">
-                {listing.mainData.amenities.map((amenity, index) => (
-                  <span
-                    key={index}
-                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
-                  >
-                    {amenity}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        );
-
-      case "caregiver":
-      case "nurse":
-      case "volunteer":
-        return (
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["experienceTitle"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.experience} {messages["yearsTitle"]}
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["hourlyrateLabel"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.hourlyRate}
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["specializationsLabel"]}
-              </h4>
-              <div className="mt-1 flex flex-wrap gap-1">
-                {listing.mainData.specializations.map((spec, index) => (
-                  <span
-                    key={index}
-                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
-                  >
-                    {spec}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["availability"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.availability}
-              </p>
-            </div>
-          </div>
-        );
-
-      case "transport":
-        return (
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["serviceareaLabel"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.serviceArea}
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["hourlyrateLabel"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.hourlyRate} PLN
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["availability"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.availability}
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">Telegram</h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.telegram}
-              </p>
-            </div>
-          </div>
-        );
-
-      case "store":
-        return (
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["productcategoriesTitle"]}
-              </h4>
-              <div className="mt-1 flex flex-wrap gap-1">
-                {listing.mainData.productCategories.map((category, index) => (
-                  <span
-                    key={index}
-                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
-                  >
-                    {category}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["openinghoursTitle"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.openingHours}
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-medium text-gray-500">
-                {messages["websiteTitle"]}
-              </h4>
-              <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.websiteUrl ? (
-                  <a
-                    href={listing.mainData.websiteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#206645] hover:underline"
-                  >
-                    {listing.mainData.websiteUrl}
-                  </a>
-                ) : (
-                  "Not provided"
-                )}
-              </p>
-            </div>
-          </div>
-        );
-
-      default:
-        return null;
-    }
-  };
-  // Render edit form fields based on listing type
-  const renderEditFormFields = () => {
-    if (!editFormData) return null;
-
-    return (
-      <>
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-lg font-medium text-gray-900">
-              {messages["basicinformationTitle"]}
-            </h3>
-            <div className="mt-4 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="name"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  {messages["businessnameLabel"]}
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  id="name"
-                  value={editFormData.name}
-                  onChange={handleEditFormChange}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contactEmail"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Email
-                </label>
-                <input
-                  type="email"
-                  name="contactEmail"
-                  id="contactEmail"
-                  value={editFormData.contactEmail}
-                  onChange={handleEditFormChange}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contactPhone"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  {messages["phoneTitle"]}
-                </label>
-                <input
-                  type="text"
-                  name="contactPhone"
-                  id="contactPhone"
-                  value={editFormData.contactPhone}
-                  onChange={handleEditFormChange}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="address"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  {messages["addressLabel"]}
-                </label>
-                <input
-                  type="text"
-                  name="address"
-                  id="address"
-                  value={editFormData.address}
-                  onChange={handleEditFormChange}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="city"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  {messages["cityLabel"]}
-                </label>
-                <input
-                  type="text"
-                  name="city"
-                  id="city"
-                  value={editFormData.city}
-                  onChange={handleEditFormChange}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="status"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  {messages["statusLabel"]}
-                </label>
-                <select
-                  id="status"
-                  name="status"
-                  value={editFormData.status}
-                  onChange={handleEditFormChange}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                >
-                  <option value="pending">{messages["pendingTitle"]}</option>
-                  <option value="approved">{messages["approvedTitle"]}</option>
-                  <option value="hidden">{messages["hiddenTitle"]}</option>
-                  <option value="rejected">{messages["rejectedTitle"]}</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="description"
-              className="block text-sm font-medium text-gray-700"
-            >
-              {messages["descriptionTitle"]}
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              rows={4}
-              value={editFormData.description}
-              onChange={handleEditFormChange}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-            />
-          </div>
-
-          {/* Type-specific fields */}
-          {/* {editFormData.type === "careHome" && (
-            <div>
-              <h3 className="text-lg font-medium text-gray-900">
-                {messages["carehomeinputTitle"]}
-              </h3>
-              <div className="mt-4 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="careHome.capacity"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    {messages["capacityTitle"]}
-                  </label>
-                  <input
-                    type="number"
-                    name="careHome.capacity"
-                    id="careHome.capacity"
-                    value={editFormData.mainData.capacity}
-                    onChange={handleEditFormChange}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="careHome.monthlyPrice"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    {messages["monthlypriceLabel"]}
-                  </label>
-                  <input
-                    type="text"
-                    name="careHome.monthlyPrice"
-                    id="careHome.monthlyPrice"
-                    value={editFormData.mainData.monthlyPrice}
-                    onChange={handleEditFormChange}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                  />
-                </div>
-              </div>
-            </div>
-          )} */}
-
-          {/* {editFormData.type === "caregiver" && (
-            <div>
-              <h3 className="text-lg font-medium text-gray-900">
-                {messages["caregiverdetailsTitle"]}
-              </h3>
-              <div className="mt-4 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="caregiver.experience"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    {messages["experienceLabel"]}
-                  </label>
-                  <input
-                    type="number"
-                    name="caregiver.experience"
-                    id="caregiver.experience"
-                    value={editFormData.mainData.experience}
-                    onChange={handleEditFormChange}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="caregiver.hourlyRate"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    {messages["hourlyrateLabel"]}
-                  </label>
-                  <input
-                    type="text"
-                    name="caregiver.hourlyRate"
-                    id="caregiver.hourlyRate"
-                    value={editFormData.mainData.hourlyRate}
-                    onChange={handleEditFormChange}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="caregiver.availability"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    {messages["availability"]}
-                  </label>
-                  <input
-                    type="text"
-                    name="caregiver.availability"
-                    id="caregiver.availability"
-                    value={editFormData.mainData.availability}
-                    onChange={handleEditFormChange}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#206645] focus:ring-[#206645]"
-                  />
-                </div>
-              </div>
-            </div>
-          )} */}
-
-          {/* Similar sections for transport and store types would go here */}
-        </div>
-      </>
-    );
-  };
-
   return (
     <div className="bg-gray-50 min-h-screen pb-16">
       {/* Header */}
@@ -771,135 +171,14 @@ const Messages = () => {
           </h1>
           <div className="flex items-center space-x-4">
             <span className="text-sm text-gray-500">
-              {filteredListings.length} {messages["listingsTitle"]}
+              {contacts.length} {messages["listingsTitle"]}
             </span>
-            <div className="relative">
-              <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg
-                  className="h-5 w-5 text-gray-400"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </span>
-              <input
-                type="text"
-                placeholder={messages["searchlistingsPlaceholder"]}
-                className="pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-[#206645] focus:border-[#206645] sm:text-sm"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-8xl mx-auto py-6 sm:px-6 lg:px-8">
-        {/* Filters */}
-        <div className="bg-white shadow rounded-lg mb-6">
-          <div className="px-4 py-5 sm:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0 sm:space-x-6">
-              <div className="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
-                <div>
-                  <label
-                    htmlFor="status-filter"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
-                    {messages["statusLabel"]}
-                  </label>
-                  <select
-                    id="status-filter"
-                    className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#206645] focus:border-[#206645] sm:text-sm rounded-md"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                  >
-                    <option value="all">{messages["allstatusesTitle"]}</option>
-                    <option value="pending">{messages["pendingTitle"]}</option>
-                    <option value="approved">
-                      {messages["approvedTitle"]}
-                    </option>
-                    <option value="hidden">{messages["hiddenTitle"]}</option>
-                    <option value="rejected">
-                      {messages["rejectedTitle"]}
-                    </option>
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="type-filter"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
-                    {messages["typeTitle"]}
-                  </label>
-                  <select
-                    id="type-filter"
-                    className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#206645] focus:border-[#206645] sm:text-sm rounded-md"
-                    value={typeFilter}
-                    onChange={(e) => setTypeFilter(e.target.value)}
-                  >
-                    <option value="all">{messages["alltypesTitle"]}</option>
-                    <option value="careHome">
-                      {messages["carehomeTitle"]}
-                    </option>
-                    <option value="caregiver">
-                      {messages["caregiverTitle"]}
-                    </option>
-                    <option value="nurse">{messages["nurseTitle"]}</option>
-                    <option value="volunteer">
-                      {messages["volunteerTitle"]}
-                    </option>
-                    <option value="transport">
-                      {messages["transportTitle"]}
-                    </option>
-                    <option value="store">
-                      {messages["seniorstoreTitle"]}
-                    </option>
-                    <option value="institution">
-                      {messages["findinstitutionTitle"]}
-                    </option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter("all");
-                    setTypeFilter("all");
-                    setSearchQuery("");
-                  }}
-                  className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645]"
-                >
-                  {messages["clearfiltersTitle"]}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter("pending")}
-                  className="inline-flex items-center px-3 py-2 border border-transparent shadow-sm text-sm leading-4 font-medium rounded-md text-white bg-[#206645] hover:bg-[#185536] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645]"
-                >
-                  {messages["viewpendingsTitle"]}
-                  <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white text-[#206645]">
-                    {
-                      listings.filter((listing) => listing.status === "pending")
-                        .length
-                    }
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
 
         {/* Listings Table */}
         <div className="bg-white shadow rounded-lg overflow-hidden">
@@ -907,7 +186,7 @@ const Messages = () => {
             <div className="flex justify-center items-center h-64">
               <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#206645]"></div>
             </div>
-          ) : filteredListings.length === 0 ? (
+          ) : contacts.length === 0 ? (
             <div className="px-4 py-5 sm:p-6 text-center">
               <svg
                 className="mx-auto h-12 w-12 text-gray-400"
@@ -963,12 +242,6 @@ const Messages = () => {
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      {messages["statusLabel"]}
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
                       {messages["submittedTitle"]}
                     </th>
                     <th
@@ -980,52 +253,37 @@ const Messages = () => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {currentListings.map((listing, index) => (
-                    <tr key={listing.id} className="hover:bg-gray-50">
+                  {currentContacts.map((contact, index) => (
+                    <tr key={contact.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         #{index + 1}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div className="flex items-center">
-                          <div className="h-10 w-10 flex-shrink-0">
-                            <Image
-                              className="h-10 w-10 rounded-full object-cover"
-                              src={
-                                listing.photos[listing.avatar] ||
-                                "/placeholder.svg"
-                              }
-                              alt=""
-                              height={40}
-                              width={40}
-                            />
-                          </div>
                           <div className="ml-4">
                             <div className="text-sm font-medium text-gray-900">
-                              {listing.name}
+                              {contact.lastName} {contact.firstName}
                             </div>
-                            <div className="text-sm text-gray-500">
-                              {listing.contactEmail}
+                            <div className={`text-sm ${contact.viewed?"text-gray-500":"text-gray-700"}`}>
+                              {contact.email}
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {listing.contactPhone || "Not provided"}
+                      <td className={`px-6 py-4 whitespace-nowrap text-sm ${contact.viewed?"text-gray-500":"text-gray-700"}`}>
+                        {contact.phone || "Not provided"}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {renderTypeBadge(listing.type)}
+                      <td className={`px-6 py-4 whitespace-nowrap text-sm ${contact.viewed?"text-gray-500":"text-gray-700"}`}>
+                        {contact.inquiryType}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {renderStatusBadge(listing.status)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {formatDate(listing.createdAt)}
+                      <td className={`px-6 py-4 whitespace-nowrap text-sm ${contact.viewed?"text-gray-500":"text-gray-700"}`}>
+                        {formatDate(contact.createdAt)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex justify-end space-x-4 items-center">
                           <button
-                            onClick={() => openViewModal(listing)}
-                            className="flex items-center space-x-1 text-gray-600 hover:text-gray-900"
+                            onClick={() => openViewModal(contact)}
+                            className={`flex items-center space-x-1 ${contact.viewed?"text-gray-300":"text-gray-700"}`}
                             title="View"
                           >
                             <svg
@@ -1051,136 +309,16 @@ const Messages = () => {
                             <span>{messages["viewTitle"]}</span>
                           </button>
 
-                          <button
-                            onClick={() => openEditModal(listing)}
-                            className="flex items-center space-x-1 text-blue-600 hover:text-blue-900"
-                            title="Edit"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-5 w-5"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                              />
-                            </svg>
-                            <span>{messages["editTitle"]}</span>
-                          </button>
-
-                          {listing.status === "pending" && (
-                            <button
-                              onClick={() =>
-                                handleStatusChange(listing.id, "approved")
-                              }
-                              className="flex items-center space-x-1 text-green-600 hover:text-green-900"
-                              title="Approve"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M5 13l4 4L19 7"
-                                />
-                              </svg>
-                              <span>{messages["approveTitle"]}</span>
-                            </button>
-                          )}
-
-                          {listing.status === "approved" ? (
-                            <button
-                              onClick={() =>
-                                handleStatusChange(listing.id, "hidden")
-                              }
-                              className="flex items-center space-x-1 text-gray-600 hover:text-gray-900"
-                              title="Hide"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
-                                />
-                              </svg>
-                              <span>{messages["hideTitle"]}</span>
-                            </button>
-                          ) : (
-                            listing.status === "hidden" && (
-                              <button
-                                onClick={() =>
-                                  handleStatusChange(listing.id, "approved")
-                                }
-                                className="flex items-center space-x-1 text-gray-600 hover:text-gray-900"
-                                title="Show"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-5 w-5"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                  />
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                  />
-                                </svg>
-                                <span>{messages["showTitle"]}</span>
-                              </button>
-                            )
-                          )}
-
                           {
                             <button
                               onClick={() =>
-                                handleStatusChange(listing.id, "rejected")
+                                openDeleteModal(contact)
                               }
                               className="flex items-center space-x-1 text-red-600 hover:text-red-900"
-                              title="Reject"
-                              disabled={listing.status === "rejected"}
+                              title="Delete"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M6 18L18 6M6 6l12 12"
-                                />
-                              </svg>
-                              <span>{messages["rejectTitle"]}</span>
+                              <Trash2 className="w-4 h-4" />
+                              <span>{messages["deleteTitle"]}</span>
                             </button>
                           }
                         </div>
@@ -1192,7 +330,7 @@ const Messages = () => {
             </div>
           )}
           {/* Pagination */}
-          {!isLoading && filteredListings.length > 0 && (
+          {!isLoading && contacts.length > 0 && (
             <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
               <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                 <div>
@@ -1201,11 +339,11 @@ const Messages = () => {
                     <span className="font-medium">{indexOfFirstItem + 1}</span>{" "}
                     {messages["paginationshowingTitle2"]}{" "}
                     <span className="font-medium">
-                      {Math.min(indexOfLastItem, filteredListings.length)}
+                      {Math.min(indexOfLastItem, contacts.length)}
                     </span>{" "}
                     {messages["paginationshowingTitle3"]}{" "}
                     <span className="font-medium">
-                      {filteredListings.length}
+                      {contacts.length}
                     </span>{" "}
                     {messages["paginationshowingTitle4"]}
                   </p>
@@ -1332,7 +470,7 @@ const Messages = () => {
       </main>
 
       {/* View Modal */}
-      {isViewModalOpen && selectedListing && (
+      {isViewModalOpen && selectedMessage && (
         <div className="fixed z-50 inset-0 overflow-y-auto">
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div
@@ -1358,10 +496,9 @@ const Messages = () => {
                   <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
                     <div className="flex justify-between items-start">
                       <h3 className="text-lg leading-6 font-medium text-gray-900">
-                        {selectedListing.name}
+                        {selectedMessage.lastName} {selectedMessage.firstName}
                       </h3>
                       <div className="flex items-center">
-                        {renderStatusBadge(selectedListing.status)}
                         <button
                           onClick={() => setIsViewModalOpen(false)}
                           className="ml-3 bg-white rounded-md text-gray-400 hover:text-gray-500 focus:outline-none"
@@ -1387,19 +524,10 @@ const Messages = () => {
                     </div>
 
                     <div className="mt-4">
-                      <div className="aspect-w-16 aspect-h-9 mb-4">
-                        <Image
-                          src={selectedListing.photos[0] || "/placeholder.svg"}
-                          alt={selectedListing.name}
-                          className="object-cover rounded-md"
-                          width={200}
-                          height={100}
-                        />
-                      </div>
 
                       <div className="flex items-center text-sm text-gray-500 mb-4">
                         <div className="flex items-center mr-4">
-                          {renderTypeBadge(selectedListing.type)}
+                          {selectedMessage.inquiryType}
                         </div>
                         <div className="flex items-center">
                           <svg
@@ -1417,13 +545,13 @@ const Messages = () => {
                             />
                           </svg>
                           <span>
-                            Created: {formatDate(selectedListing.createdAt)}
+                            Created: {formatDate(selectedMessage.createdAt)}
                           </span>
                         </div>
                       </div>
 
                       <p className="text-sm text-gray-500 mb-4">
-                        {selectedListing.description}
+                        {selectedMessage.message}
                       </p>
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-4">
@@ -1432,7 +560,7 @@ const Messages = () => {
                             Contact Email
                           </h4>
                           <p className="mt-1 text-sm text-gray-900">
-                            {selectedListing.contactEmail}
+                            {selectedMessage.email}
                           </p>
                         </div>
                         <div>
@@ -1440,140 +568,15 @@ const Messages = () => {
                             Contact Phone
                           </h4>
                           <p className="mt-1 text-sm text-gray-900">
-                            {selectedListing.contactPhone}
-                          </p>
-                        </div>
-                        <div className="sm:col-span-2">
-                          <h4 className="text-sm font-medium text-gray-500">
-                            Address
-                          </h4>
-                          <p className="mt-1 text-sm text-gray-900">
-                            {selectedListing.address}, {selectedListing.city}
+                            {selectedMessage.phone}
                           </p>
                         </div>
                       </div>
-
-                      {/* Dynamic fields based on listing type */}
-                      {renderDynamicFields(selectedListing)}
-
-                      {selectedListing.reviews != [] && (
-                        <div className="pt-5">
-                          <h4 className="text-sm font-medium text-gray-500">
-                            Reviews
-                          </h4>
-                          {selectedListing.reviews.map((review, index) => (
-                            <div key={index} className="space-y-2">
-                              <div className="flex items-center justify-between">
-                                <div>
-                                  <p className="font-medium text-sm">
-                                    {review.name}
-                                  </p>
-                                  <p className="text-xs text-gray-500">
-                                    {review.phone}
-                                  </p>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  {/* {renderStars(5)} <b>5.0</b> */}
-                                </div>
-                              </div>
-                              <p className="text-sm text-gray-700 italic">
-                                &quot;{review.text}&quot;
-                              </p>
-                              {index < selectedListing.reviews.length - 1 && (
-                                <Separator />
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Photos */}
-                      {selectedListing.photos.length > 1 && (
-                        <div className="mt-4">
-                          <h4 className="text-sm font-medium text-gray-500 mb-2">
-                            Photos
-                          </h4>
-                          <div className="grid grid-cols-3 gap-2">
-                            {selectedListing.photos
-                              .slice(1)
-                              .map((photo, index) => (
-                                <div
-                                  key={index}
-                                  className="aspect-w-1 aspect-h-1"
-                                >
-                                  <Image
-                                    src={photo || "/placeholder.svg"}
-                                    alt={`${selectedListing.name} photo ${
-                                      index + 2
-                                    }`}
-                                    className="object-cover rounded-md"
-                                    height={100}
-                                    width={100}
-                                  />
-                                </div>
-                              ))}
-                          </div>
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>
               </div>
               <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                {selectedListing.status === "pending" && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleStatusChange(selectedListing.id, "approved")
-                      }
-                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
-                    >
-                      Approve
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleStatusChange(selectedListing.id, "rejected")
-                      }
-                      className="mt-3 w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-                    >
-                      Reject
-                    </button>
-                  </>
-                )}
-
-                {selectedListing.status === "approved" && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleStatusChange(selectedListing.id, "hidden")
-                    }
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-yellow-600 text-base font-medium text-white hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 sm:ml-3 sm:w-auto sm:text-sm"
-                  >
-                    Hide
-                  </button>
-                )}
-
-                {selectedListing.status === "hidden" && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleStatusChange(selectedListing.id, "approved")
-                    }
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
-                  >
-                    Show
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => openEditModal(selectedListing)}
-                  className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645] sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-                >
-                  Edit
-                </button>
 
                 <button
                   type="button"
@@ -1588,120 +591,8 @@ const Messages = () => {
         </div>
       )}
 
-      {/* Edit Modal */}
-      {isEditModalOpen && editFormData && (
-        <div className="fixed z-50 inset-0 overflow-y-auto">
-          <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div
-              className="fixed inset-0 transition-opacity"
-              aria-hidden="true"
-            >
-              <div
-                className="absolute inset-0 bg-gray-500 opacity-75"
-                onClick={() => setIsEditModalOpen(false)}
-              ></div>
-            </div>
-
-            <span
-              className="hidden sm:inline-block sm:align-middle sm:h-screen"
-              aria-hidden="true"
-            >
-              &#8203;
-            </span>
-
-            <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-              <form onSubmit={handleEditSubmit}>
-                <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                  <div className="sm:flex sm:items-start">
-                    <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                      <div className="flex justify-between items-start">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900">
-                          {messages["editlistingTitle"]}
-                        </h3>
-                        <button
-                          type="button"
-                          onClick={() => setIsEditModalOpen(false)}
-                          className="bg-white rounded-md text-gray-400 hover:text-gray-500 focus:outline-none"
-                        >
-                          <span className="sr-only">
-                            {messages["closeTitle"]}
-                          </span>
-                          <svg
-                            className="h-6 w-6"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            aria-hidden="true"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="2"
-                              d="M6 18L18 6M6 6l12 12"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-
-                      <div className="mt-4 max-h-[60vh] overflow-y-auto">
-                        {renderEditFormFields()}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                  <button
-                    type="submit"
-                    disabled={isSubmiting}
-                    className={`m-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-[#206645] text-white font-medium text-gray-700 hover:bg-green focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645] sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm ${
-                      isSubmiting ? "opacity-75 cursor-not-allowed" : ""
-                    }`}
-                  >
-                    {isSubmiting ? (
-                      <span className="flex items-center justify-center">
-                        <svg
-                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        {messages["savechangesTitle"]}
-                      </span>
-                    ) : (
-                      messages["savechangesTitle"]
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditModalOpen(false)}
-                    className="m-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645] sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-                  >
-                    {messages["cancelTitle"]}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Delete Confirmation Modal */}
-      {isDeleteModalOpen && selectedListing && (
+      {isDeleteModalOpen && selectedMessage && (
         <div className="fixed z-10 inset-0 overflow-y-auto">
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div
@@ -1758,7 +649,7 @@ const Messages = () => {
                 <button
                   type="button"
                   onClick={() =>
-                    handleStatusChange(selectedListing.id, "deleted")
+                    handleDelete(selectedMessage.id)
                   }
                   className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm"
                 >
