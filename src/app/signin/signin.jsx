@@ -11,6 +11,7 @@ import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 
 import { auth, googleProvider } from "@/firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { db } from "@/firebase/firestore";
+import { useLang } from "@/contexts/LangContext";
 
 const SignIn = () => {
   const [email, setEmail] = useState("");
@@ -20,6 +21,7 @@ const SignIn = () => {
   const [error, setError] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const router = useRouter();
+  const {messages} = useLang();
 
   const handleEmailSignIn = async (e) => {
     e.preventDefault();
@@ -98,7 +100,7 @@ const SignIn = () => {
           <div className="relative h-32 bg-gradient-to-r from-[#0077C8] to-[#0099FF] flex items-center justify-center">
             <div className="absolute inset-0 bg-black/10"></div>
             <h1 className="text-3xl font-bold text-white relative z-10">
-              Welcome Back
+              {messages['welcomebackTitle']}
             </h1>
           </div>
 
@@ -125,7 +127,7 @@ const SignIn = () => {
                   className="w-6 h-6"
                 />
                 <span className="font-medium text-gray-700 dark:text-gray-200">
-                  Sign in with Google
+                  {messages['signinwithgoogleTitle']}
                 </span>
               </button>
 
@@ -145,7 +147,7 @@ const SignIn = () => {
             <div className="flex items-center gap-3 my-8">
               <div className="h-px bg-gray-300 dark:bg-gray-600 flex-1"></div>
               <span className="text-gray-500 dark:text-gray-400 text-sm font-medium">
-                OR
+                {messages['orTitle']}
               </span>
               <div className="h-px bg-gray-300 dark:bg-gray-600 flex-1"></div>
             </div>
@@ -157,7 +159,7 @@ const SignIn = () => {
                   htmlFor="email"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300"
                 >
-                  Email Address
+                  {messages['emailaddressLabel']}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -184,14 +186,14 @@ const SignIn = () => {
                     htmlFor="password"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300"
                   >
-                    Password
+                    {messages['passwordTitle']}
                   </label>
-                  <Link
+                  {/* <Link
                     href="/forgot-password"
                     className="text-xs font-medium text-[#0077C8] dark:text-[#3b9ede] hover:underline"
                   >
                     Forgot password?
-                  </Link>
+                  </Link> */}
                 </div>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -232,7 +234,7 @@ const SignIn = () => {
                   htmlFor="remember-me"
                   className="ml-2 block text-sm text-gray-700 dark:text-gray-300"
                 >
-                  Remember me
+                  {messages['remembermeTitle']}
                 </label>
               </div>
 
@@ -246,7 +248,7 @@ const SignIn = () => {
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : (
                     <>
-                      Sign In
+                      {messages['signinTitle']}
                       <ArrowRight size={18} />
                     </>
                   )}
@@ -257,12 +259,12 @@ const SignIn = () => {
             {/* Sign Up Link */}
             <div className="mt-8 text-center">
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Do not have an account?{" "}
+                {messages['donotaccountTitle']}{" "}
                 <Link
                   href="/signup"
                   className="font-medium text-[#0077C8] dark:text-[#3b9ede] hover:underline"
                 >
-                  Sign Up
+                  {messages['signupTitle']}
                 </Link>
               </p>
             </div>

@@ -11,6 +11,7 @@ import {auth, googleProvider, facebookProvider} from '../../firebase/auth';
 import { createUserWithEmailAndPassword, signInWithPopup, sendEmailVerification } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { db } from "@/firebase/firestore";
+import { useLang } from "@/contexts/LangContext";
 
 const SignUp = () => {
   const [email, setEmail] = useState("");
@@ -19,13 +20,14 @@ const SignUp = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
+  const {messages} = useLang();
 
   const handleEmailSignUp = async (e) => {
     e.preventDefault();
     setError('');
 
     if (!email || !password) {
-      setError('Please fill in all fields');
+      setError(messages['fillallfieldsTitle']);
       return;
     }
 
@@ -105,7 +107,7 @@ const SignUp = () => {
           {/* Header */}
           <div className="relative h-32 bg-gradient-to-r from-[#0077C8] to-[#0099FF] flex items-center justify-center">
             <div className="absolute inset-0 bg-black/10"></div>
-            <h1 className="text-3xl font-bold text-white relative z-10">Create Account</h1>
+            <h1 className="text-3xl font-bold text-white relative z-10">{messages['createaccountTitle']}</h1>
           </div>
           
           {/* Form */}
@@ -130,7 +132,7 @@ const SignUp = () => {
                   height={24} 
                   className="w-6 h-6"
                 />
-                <span className="font-medium text-gray-700 dark:text-gray-200">Continue with Google</span>
+                <span className="font-medium text-gray-700 dark:text-gray-200">{messages['continuewithgoogleTitle']}</span>
               </button>
               
               {/* <button
@@ -146,7 +148,7 @@ const SignUp = () => {
             {/* Divider */}
             <div className="flex items-center gap-3 my-8">
               <div className="h-px bg-gray-300 dark:bg-gray-600 flex-1"></div>
-              <span className="text-gray-500 dark:text-gray-400 text-sm font-medium">OR</span>
+              <span className="text-gray-500 dark:text-gray-400 text-sm font-medium">{messages['orTitle']}</span>
               <div className="h-px bg-gray-300 dark:bg-gray-600 flex-1"></div>
             </div>
             
@@ -154,7 +156,7 @@ const SignUp = () => {
             <form onSubmit={handleEmailSignUp} className="space-y-5">
               <div className="space-y-2">
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Email Address
+                  {messages['emailaddressLabel']}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -174,7 +176,7 @@ const SignUp = () => {
               
               <div className="space-y-2">
                 <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Password
+                  {messages['passwordTitle']}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -199,7 +201,7 @@ const SignUp = () => {
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Must be at least 8 characters
+                  {messages['must8characters']}
                 </p>
               </div>
               
@@ -213,7 +215,7 @@ const SignUp = () => {
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : (
                     <>
-                      Create Account
+                      {messages['createaccountTitle']}
                       <ArrowRight size={18} />
                     </>
                   )}
@@ -223,15 +225,15 @@ const SignUp = () => {
             
             {/* Terms */}
             <p className="mt-6 text-xs text-center text-gray-500 dark:text-gray-400">
-              By signing up, you agree to our Terms of Service and Privacy Policy
+              {messages['agreecreateaccountTitle']}
             </p>
             
             {/* Sign In Link */}
             <div className="mt-8 text-center">
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Already have an account?{" "}
+                {messages['alreadyhaveaccountTitle']}{" "}
                 <Link href="/signin" className="font-medium text-[#0077C8] dark:text-[#3b9ede] hover:underline">
-                  Sign In
+                  {messages['signinTitle']}
                 </Link>
               </p>
             </div>
