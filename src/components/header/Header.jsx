@@ -102,7 +102,7 @@ const Header = () => {
                 <div className="h-10 w-10 rounded-full flex items-center justify-center text-white">
                   <Image
                     className="h-10 w-10 rounded-full object-cover"
-                    src={user.avatar || "/placeholder.svg"}
+                    src={user.avatar || "/user.jpg"}
                     alt=""
                     height={40}
                     width={40}
