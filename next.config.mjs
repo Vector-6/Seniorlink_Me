@@ -10,10 +10,10 @@ const nextConfig = {
       },
     ],
   },
-  i18n: {
-    locales: ["en", "pl"],
-    defaultLocale: "en",
-  },
+  // i18n: {
+  //   locales: ["en", "pl"],
+  //   defaultLocale: "en",
+  // },
   images: {
     domains: ["firebasestorage.googleapis.com"],
   },
