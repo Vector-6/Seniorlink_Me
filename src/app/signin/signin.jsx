@@ -7,11 +7,21 @@ import Image from "next/image";
 import { ArrowRight, AtSign, Eye, EyeOff, Facebook, Lock } from 'lucide-react';
 import Logo from "../../components/header/logo/Logo";
 
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "@/firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { db } from "@/firebase/firestore";
 import { useLang } from "@/contexts/LangContext";
+
+// Validation functions
+const validateEmail = (email) => {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(email);
+};
+
+const validatePassword = (password) => {
+  return password.length > 0;
+};
 
 const SignIn = () => {
   const [email, setEmail] = useState("");
@@ -19,6 +29,8 @@ const SignIn = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const router = useRouter();
   const {messages} = useLang();
@@ -26,18 +38,32 @@ const SignIn = () => {
   const handleEmailSignIn = async (e) => {
     e.preventDefault();
     setError("");
+    setEmailError("");
+    setPasswordError("");
 
-    if (!email || !password) {
-      setError("Please fill in all fields.");
-      return;
+    let valid = true;
+
+    if (!email) {
+      setEmailError(messages['fillallfieldsTitle'] || "Please fill in all fields.");
+      valid = false;
+    } else if (!validateEmail(email)) {
+      setEmailError(messages['invalidemailTitle'] || "Invalid email address.");
+      valid = false;
     }
+
+    if (!password) {
+      setPasswordError(messages['fillallfieldsTitle'] || "Please fill in all fields.");
+      valid = false;
+    }
+
+    if (!valid) return;
 
     try {
       setIsLoading(true);
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/"); // or your desired post-login page
     } catch (err) {
-      setError("Invalid email or password. Please try again.");
+      setError(messages['invalidsigninTitle'] || "Invalid email or password. Please try again.");
       console.error(err);
     } finally {
       setIsLoading(false);
@@ -74,22 +100,6 @@ const SignIn = () => {
       setIsLoading(false);
     }
   };
-
-  // const handleFacebookSignIn = async () => {
-  //   setError("");
-  //   try {
-  //     setIsLoading(true);
-  //     // Implement Facebook sign-in logic
-  //     console.log("Signing in with Facebook");
-  //     // Simulate API call
-  //     await new Promise((resolve) => setTimeout(resolve, 1000));
-  //   } catch (err) {
-  //     setError("Facebook sign-in failed. Please try again.");
-  //     console.error(err);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4 sm:p-6 md:p-8">
@@ -130,17 +140,6 @@ const SignIn = () => {
                   {messages['signinwithgoogleTitle']}
                 </span>
               </button>
-
-              {/* <button
-                onClick={handleFacebookSignIn}
-                disabled={isLoading}
-                className="flex items-center justify-center gap-3 w-full p-3 bg-[#1877F2] rounded-xl hover:bg-[#1865D3] transition-colors duration-200"
-              >
-                <Facebook size={24} className="text-white" />
-                <span className="font-medium text-white">
-                  Sign in with Facebook
-                </span>
-              </button> */}
             </div>
 
             {/* Divider */}
@@ -170,14 +169,17 @@ const SignIn = () => {
                   </div>
                   <input
                     id="email"
-                    type="email"
+                    type="text"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setEmailError("");
+                    }}
                     placeholder="name@example.com"
-                    className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-[#0077C8] dark:focus:ring-[#3b9ede] focus:border-transparent outline-none transition-all duration-200"
-                    required
+                    className={`w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-700/50 border ${emailError ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-xl focus:ring-2 focus:ring-[#0077C8] dark:focus:ring-[#3b9ede] focus:border-transparent outline-none transition-all duration-200`}
                   />
                 </div>
+                {emailError && <div className="text-xs text-red-500 mt-1">{emailError}</div>}
               </div>
 
               <div className="space-y-2">
@@ -188,12 +190,6 @@ const SignIn = () => {
                   >
                     {messages['passwordTitle']}
                   </label>
-                  {/* <Link
-                    href="/forgot-password"
-                    className="text-xs font-medium text-[#0077C8] dark:text-[#3b9ede] hover:underline"
-                  >
-                    Forgot password?
-                  </Link> */}
                 </div>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -206,10 +202,12 @@ const SignIn = () => {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setPasswordError("");
+                    }}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-12 py-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-[#0077C8] dark:focus:ring-[#3b9ede] focus:border-transparent outline-none transition-all duration-200"
-                    required
+                    className={`w-full pl-10 pr-12 py-3 bg-gray-50 dark:bg-gray-700/50 border ${passwordError ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-xl focus:ring-2 focus:ring-[#0077C8] dark:focus:ring-[#3b9ede] focus:border-transparent outline-none transition-all duration-200`}
                   />
                   <button
                     type="button"
@@ -219,6 +217,7 @@ const SignIn = () => {
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
+                {passwordError && <div className="text-xs text-red-500 mt-1">{passwordError}</div>}
               </div>
 
               {/* Remember Me */}
