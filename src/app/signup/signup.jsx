@@ -87,7 +87,7 @@ const SignUp = () => {
       });
       router.push("/");
     } catch (err) {
-      setError(err.message);
+      setError(err.message=="Firebase: Error (auth/email-already-in-use)." ? messages['emailalreadyinuseTitle'] || "Email already in use." : err.message);
       console.error(err);
     } finally {
       setIsLoading(false);
