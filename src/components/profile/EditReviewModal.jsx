@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useLang } from "@/contexts/LangContext";
 
+// Phone validation (simple, international and local numbers)
+function isValidPhone(phone) {
+  return /^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(phone.replace(/\s/g, ""));
+}
+
 export default function EditReviewModal({
   open,
   onClose,
@@ -13,6 +18,7 @@ export default function EditReviewModal({
     phone: "",
     text: "",
   });
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (open) {
@@ -21,17 +27,39 @@ export default function EditReviewModal({
         phone: initialValues.phone || "",
         text: initialValues.text || "",
       });
+      setErrors({});
     }
   }, [open, initialValues]);
 
   const handleChange = (e) => {
     setFields({ ...fields, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: undefined });
+  };
+
+  const validate = () => {
+    const newErrors = {};
+    if (!fields.name.trim()) {
+      newErrors.name = messages["nameRequired"] || "Name is required";
+    }
+    if (!fields.phone.trim()) {
+      newErrors.phone = messages["phoneRequired"] || "Phone number is required";
+    } else if (!isValidPhone(fields.phone)) {
+      newErrors.phone = messages["phoneInvalid"] || "Phone number is invalid";
+    }
+    if (!fields.text.trim()) {
+      newErrors.text = messages["reviewRequired"] || "Review text is required";
+    }
+    return newErrors;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(fields);
-    onClose();
+    const validationErrors = validate();
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length === 0) {
+      onSave(fields);
+      onClose();
+    }
   };
 
   if (!open) return null;
@@ -44,36 +72,48 @@ export default function EditReviewModal({
         </h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">{messages['nameTitle']}</label>
+            <label className="block text-sm font-medium mb-1">
+              {messages["nameTitle"]}
+            </label>
             <input
               type="text"
               name="name"
               value={fields.name}
               onChange={handleChange}
               className="w-full border rounded px-3 py-2"
-              required
             />
+            {errors.name && (
+              <p className="text-red-500 text-xs mt-1">{errors.name}</p>
+            )}
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">{messages['phoneTitle']}</label>
+            <label className="block text-sm font-medium mb-1">
+              {messages["phoneTitle"]}
+            </label>
             <input
               type="tel"
               name="phone"
               value={fields.phone}
               onChange={handleChange}
               className="w-full border rounded px-3 py-2"
-              required
             />
+            {errors.phone && (
+              <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+            )}
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">{messages['reviewLabel']}</label>
+            <label className="block text-sm font-medium mb-1">
+              {messages["reviewLabel"]}
+            </label>
             <textarea
               name="text"
               value={fields.text}
               onChange={handleChange}
               className="w-full border rounded px-3 py-2 min-h-[80px]"
-              required
             />
+            {errors.text && (
+              <p className="text-red-500 text-xs mt-1">{errors.text}</p>
+            )}
           </div>
           <div className="flex justify-end gap-2 mt-4">
             <button
@@ -81,13 +121,13 @@ export default function EditReviewModal({
               className="px-4 py-2 rounded border"
               onClick={onClose}
             >
-              {messages['cancelTitle']}
+              {messages["cancelTitle"]}
             </button>
             <button
               type="submit"
               className="px-4 py-2 rounded bg-[#206645] text-white font-semibold"
             >
-              {messages['saveTitle']}
+              {messages["saveTitle"]}
             </button>
           </div>
         </form>

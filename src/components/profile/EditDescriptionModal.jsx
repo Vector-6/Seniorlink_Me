@@ -3,17 +3,25 @@ import { useLang } from "@/contexts/LangContext";
 
 export default function EditDescriptionModal({ open, onClose, initialValue = "", onSave }) {
   const [description, setDescription] = useState(initialValue);
-  const {messages} = useLang();
+  const [error, setError] = useState("");
+  const { messages } = useLang();
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (description.trim().length < 100) {
+      setError(messages['descriptionTooShort'] || "Description must be at least 100 characters.");
+      return;
+    }
     onSave(description);
     onClose();
   };
 
   // Reset when modal opens
   React.useEffect(() => {
-    if (open) setDescription(initialValue);
+    if (open) {
+      setDescription(initialValue);
+      setError("");
+    }
   }, [open, initialValue]);
 
   if (!open) return null;
@@ -26,9 +34,14 @@ export default function EditDescriptionModal({ open, onClose, initialValue = "",
           <textarea
             className="w-full border rounded px-3 py-2 min-h-[100px]"
             value={description}
-            onChange={e => setDescription(e.target.value)}
-            required
+            onChange={e => {
+              setDescription(e.target.value);
+              if (error && e.target.value.trim().length >= 100) setError("");
+            }}
           />
+          {error && (
+            <p className="text-red-500 text-sm mt-1">{error}</p>
+          )}
           <div className="flex justify-end gap-2 mt-4">
             <button
               type="button"

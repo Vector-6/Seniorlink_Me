@@ -1,23 +1,71 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLang } from "@/contexts/LangContext";
 
+// Simple phone and email validators
+function isValidPhone(phone) {
+  return /^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(phone.replace(/\s/g, ""));
+}
+function isValidEmail(email) {
+  // Basic email regex
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 export default function EditProfileModal({ open, onClose, initialValues = {}, onSave }) {
-  const {messages} = useLang();
+  const { messages } = useLang();
   const [fields, setFields] = useState({
-    city: initialValues.city || "",
-    address: initialValues.address || "",
-    phone: initialValues.phone || "",
-    email: initialValues.email || "",
+    city: "",
+    address: "",
+    phone: "",
+    email: "",
   });
+  const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    if (open) {
+      setFields({
+        city: initialValues.city || "",
+        address: initialValues.address || "",
+        phone: initialValues.phone || "",
+        email: initialValues.email || "",
+      });
+      setErrors({});
+    }
+  }, [open, initialValues]);
 
   const handleChange = (e) => {
     setFields({ ...fields, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: undefined });
+  };
+
+  const validate = () => {
+    const newErrors = {};
+    if (!fields.city.trim()) {
+      newErrors.city = messages["cityRequired"] || "City is required";
+    }
+    if (!fields.address.trim()) {
+      newErrors.address = messages["addressRequired"] || "Address is required";
+    }
+    if (!fields.phone.trim()) {
+      newErrors.phone = messages["phoneRequired"] || "Phone is required";
+    } else if (!isValidPhone(fields.phone)) {
+      newErrors.phone = messages["phoneInvalid"] || "Phone number is invalid";
+    }
+    if (!fields.email.trim()) {
+      newErrors.email = messages["emailRequired"] || "Email is required";
+    } else if (!isValidEmail(fields.email)) {
+      newErrors.email = messages["emailInvalid"] || "Email is invalid";
+    }
+    return newErrors;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(fields);
-    onClose();
+    const validationErrors = validate();
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length === 0) {
+      onSave(fields);
+      onClose();
+    }
   };
 
   if (!open) return null;
@@ -35,8 +83,10 @@ export default function EditProfileModal({ open, onClose, initialValues = {}, on
               value={fields.city}
               onChange={handleChange}
               className="w-full border rounded px-3 py-2"
-              required
             />
+            {errors.city && (
+              <p className="text-red-500 text-xs mt-1">{errors.city}</p>
+            )}
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{messages['addressLabel']}</label>
@@ -46,8 +96,10 @@ export default function EditProfileModal({ open, onClose, initialValues = {}, on
               value={fields.address}
               onChange={handleChange}
               className="w-full border rounded px-3 py-2"
-              required
             />
+            {errors.address && (
+              <p className="text-red-500 text-xs mt-1">{errors.address}</p>
+            )}
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{messages['phoneTitle']}</label>
@@ -57,19 +109,23 @@ export default function EditProfileModal({ open, onClose, initialValues = {}, on
               value={fields.phone}
               onChange={handleChange}
               className="w-full border rounded px-3 py-2"
-              required
             />
+            {errors.phone && (
+              <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+            )}
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Email</label>
             <input
-              type="email"
+              type="text"
               name="email"
               value={fields.email}
               onChange={handleChange}
               className="w-full border rounded px-3 py-2"
-              required
             />
+            {errors.email && (
+              <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+            )}
           </div>
           <div className="flex justify-end gap-2 mt-4">
             <button
