@@ -242,6 +242,12 @@ const AddListingPage = ({ category = "" }) => {
     return /^(\d+(\.\d+)?)(-(\d+(\.\d+)?))?$/.test(value.trim());
   }
 
+  function isNumber(value) {
+    if (typeof value === "number" && isFinite(value)) return true;
+    if (typeof value !== "string") return false;
+    return /^-?\d+$/.test(value.trim());
+  }
+
   // Validate form
   const validateForm = () => {
     const newErrors = {};
