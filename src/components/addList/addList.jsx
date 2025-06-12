@@ -3,7 +3,15 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useLang } from "@/contexts/LangContext";
 import { useRouter } from "next/navigation";
-import { doc, setDoc, getDoc, collection, addDoc, serverTimestamp, updateDoc } from "firebase/firestore";
+import {
+  doc,
+  setDoc,
+  getDoc,
+  collection,
+  addDoc,
+  serverTimestamp,
+  updateDoc,
+} from "firebase/firestore";
 import { db } from "@/firebase/firestore";
 import { useAuth } from "@/contexts/AuthContext";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -70,7 +78,7 @@ const AddListingPage = ({ category = "" }) => {
       category: "",
       websiteUrl: "",
     },
-  }
+  };
 
   useEffect(() => {
     if (!loading && !user.email) {
@@ -218,42 +226,142 @@ const AddListingPage = ({ category = "" }) => {
     setPhotoPreview(updatedPreviews);
   };
 
+  function isUrl(value) {
+    if (typeof value !== "string") return false;
+    try {
+      const url = new URL(value);
+      return url.protocol === "http:" || url.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
+  function isFloat(value) {
+    if (typeof value !== "string") return false;
+    // Accepts single number or range like 4500-6000 (with optional decimals)
+    return /^(\d+(\.\d+)?)(-(\d+(\.\d+)?))?$/.test(value.trim());
+  }
+
   // Validate form
   const validateForm = () => {
     const newErrors = {};
 
-    // Required fields validation
+    // General fields
     if (!formData.entryType)
       newErrors.entryType = "Please select an entry type";
-    if (!formData.name) newErrors.name = "Name is required";
+    if (!formData.name.trim()) newErrors.name = "Name is required";
     if (!formData.email) newErrors.email = "Email is required";
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = "Email is invalid";
     if (!formData.phone) newErrors.phone = "Phone number is required";
-    if (!formData.address) newErrors.address = "Address is required";
-    if (!formData.city) newErrors.city = "City is required";
-    if (!formData.description)
+    else if (
+      !/^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(formData.phone.replace(/\s/g, ""))
+    )
+      newErrors.phone = "Phone number is invalid";
+    if (!formData.address.trim()) newErrors.address = "Address is required";
+    if (!formData.city.trim()) newErrors.city = "City is required";
+    if (!formData.description.trim())
       newErrors.description = "Description is required";
 
-    // Type-specific validation
+    // Reviews validation
+    formData.reviews.forEach((review, idx) => {
+      if (!review.name.trim())
+        newErrors[`reviews.${idx}.name`] = "Reviewer name is required";
+      if (!review.phone.trim())
+        newErrors[`reviews.${idx}.phone`] = "Reviewer phone is required";
+      else if (
+        !/^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(review.phone.replace(/\s/g, ""))
+      )
+        newErrors[`reviews.${idx}.phone`] = "Reviewer phone is invalid";
+      if (!review.text.trim())
+        newErrors[`reviews.${idx}.text`] = "Review text is required";
+    });
+
+    // Dynamic fields by entry type
     if (formData.entryType === "careHome") {
       if (!formData.careHome.capacity)
         newErrors["careHome.capacity"] = "Capacity is required";
+      else if (!isNumber(formData.careHome.capacity))
+        newErrors["careHome.capacity"] = "Capacity must be a number";
       if (!formData.careHome.monthlyPrice)
         newErrors["careHome.monthlyPrice"] = "Monthly price is required";
-    } else if (formData.entryType === "caregiver") {
-      if (!formData.caregiver.experience)
-        newErrors["caregiver.experience"] = "Experience is required";
-      if (!formData.caregiver.hourlyRate)
-        newErrors["caregiver.hourlyRate"] = "Hourly rate is required";
-      if (!formData.caregiver.availability)
-        newErrors["caregiver.availability"] = "Availability is required";
-    }else if (formData.entryType === "store") {
+      else if (!isFloat(formData.careHome.monthlyPrice))
+        newErrors["careHome.monthlyPrice"] =
+          "Monthly price must be a number or range (e.g., 4500-6000)";
+      if (!formData.careHome.specializations.trim())
+        newErrors["careHome.specializations"] = "Specializations are required";
+      if (formData.careHome.amenities.length === 0)
+        newErrors["careHome.amenities"] = "Select at least one amenity";
+      if (formData.careHome.map && !isUrl(formData.careHome.map))
+        newErrors["careHome.map"] = "Map must be a valid URL";
+    }
+
+    if (
+      formData.entryType === "caregiver" ||
+      formData.entryType === "nurse" ||
+      formData.entryType === "volunteer"
+    ) {
+      const section = formData[formData.entryType];
+      if (!section.experience)
+        newErrors[`${formData.entryType}.experience`] =
+          "Experience is required";
+      else if (!isNumber(section.experience))
+        newErrors[`${formData.entryType}.experience`] =
+          "Experience must be a number";
+      if (!section.hourlyRate)
+        newErrors[`${formData.entryType}.hourlyRate`] =
+          "Hourly rate is required";
+      else if (!isFloat(section.hourlyRate))
+        newErrors[`${formData.entryType}.hourlyRate`] =
+          "Hourly rate must be a number or range (e.g., 30-35)";
+      if (!section.specializations || section.specializations.length === 0)
+        newErrors[`${formData.entryType}.specializations`] =
+          "Select at least one specialization";
+      if (!section.availability)
+        newErrors[`${formData.entryType}.availability`] =
+          "Availability is required";
+      if (section.telegram && !/^https:\/\/t\.me\/.+/.test(section.telegram))
+        newErrors[`${formData.entryType}.telegram`] =
+          "Telegram must be a valid t.me link";
+    }
+
+    if (formData.entryType === "transport") {
+      if (!formData.transport.serviceArea.trim())
+        newErrors["transport.serviceArea"] = "Service area is required";
+      if (!formData.transport.hourlyRate)
+        newErrors["transport.hourlyRate"] = "Hourly rate is required";
+      else if (!isFloat(formData.transport.hourlyRate))
+        newErrors["transport.hourlyRate"] =
+          "Hourly rate must be a number or range";
+      if (!formData.transport.availability)
+        newErrors["transport.availability"] = "Availability is required";
+      if (
+        formData.transport.telegram &&
+        !/^https:\/\/t\.me\/.+/.test(formData.transport.telegram)
+      )
+        newErrors["transport.telegram"] = "Telegram must be a valid t.me link";
+    }
+
+    if (formData.entryType === "store") {
       if (formData.store.productCategories.length === 0)
         newErrors["store.productCategories"] =
           "At least one product category is required";
-      if (!formData.store.openingHours)
+      if (!formData.store.openingHours.trim())
         newErrors["store.openingHours"] = "Opening hours are required";
+      if (formData.store.websiteUrl && !isUrl(formData.store.websiteUrl))
+        newErrors["store.websiteUrl"] = "Website must be a valid URL";
+      if (formData.store.map && !isUrl(formData.store.map))
+        newErrors["store.map"] = "Map must be a valid URL";
+    }
+
+    if (formData.entryType === "institution") {
+      if (!formData.institution.category)
+        newErrors["institution.category"] = "Institution category is required";
+      if (
+        formData.institution.websiteUrl &&
+        !isUrl(formData.institution.websiteUrl)
+      )
+        newErrors["institution.websiteUrl"] = "Website must be a valid URL";
     }
 
     // Photo validation
@@ -266,25 +374,28 @@ const AddListingPage = ({ category = "" }) => {
   // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
+
     // Validate form
     const formErrors = validateForm();
     console.log(formErrors);
     setErrors(formErrors);
-  
+
     if (Object.keys(formErrors).length === 0) {
       setIsSubmitting(true);
-  
+
       try {
         // Upload photos to Firebase Storage and get their URLs
         const photoURLs = await Promise.all(
           photos.map(async (photo) => {
-            const photoRef = ref(storage, `listings/${Date.now()}_${photo.name}`);
+            const photoRef = ref(
+              storage,
+              `listings/${Date.now()}_${photo.name}`
+            );
             await uploadBytes(photoRef, photo);
             return getDownloadURL(photoRef);
           })
         );
-  
+
         // Prepare data for Firestore
         const submissionData = {
           ...formData,
@@ -292,14 +403,14 @@ const AddListingPage = ({ category = "" }) => {
           avatar: 0,
           createdAt: serverTimestamp(),
         };
-  
+
         // Add document to Firestore
-        await setDoc(doc(db, 'lists', user.email), submissionData);
-        await updateDoc(doc(db, 'users', user.email), {
+        await setDoc(doc(db, "lists", user.email), submissionData);
+        await updateDoc(doc(db, "users", user.email), {
           setList: true,
           role: formData.entryType, // Update user role based on entry type
         });
-  
+
         setSubmitSuccess(true);
         switchRole(formData.entryType); // Update user context with new role
         switchAvatar(photoURLs[0]); // Set first photo as avatar
@@ -307,8 +418,8 @@ const AddListingPage = ({ category = "" }) => {
         setPhotos([]);
         setPhotoPreview([]);
       } catch (error) {
-        console.error('Error submitting form:', error);
-        setErrors({ submit: 'Failed to submit the form. Please try again.' });
+        console.error("Error submitting form:", error);
+        setErrors({ submit: "Failed to submit the form. Please try again." });
       } finally {
         setIsSubmitting(false);
         switchList(true); // Update user context to reflect list submission
@@ -316,7 +427,7 @@ const AddListingPage = ({ category = "" }) => {
       }
     }
   };
-  
+
   // Render error message
   const renderError = (field) => {
     return errors[field] ? (
@@ -1030,7 +1141,7 @@ const AddListingPage = ({ category = "" }) => {
                   {messages["websiteurlLabel"]}
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   id="store.websiteUrl"
                   name="store.websiteUrl"
                   placeholder="e.g., https://www.example.com"
@@ -1099,7 +1210,7 @@ const AddListingPage = ({ category = "" }) => {
                   {messages["institutioncategoryOption4"]}
                 </option>
               </select>
-              {renderError("transport.availability")}
+              {renderError("institution.category")}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -1110,7 +1221,7 @@ const AddListingPage = ({ category = "" }) => {
                   {messages["websiteurlLabel"]}
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   id="institution.websiteUrl"
                   name="institution.websiteUrl"
                   placeholder="e.g., https://www.example.com"
@@ -1175,12 +1286,6 @@ const AddListingPage = ({ category = "" }) => {
               <p className="text-gray-600 mb-6">
                 {messages["listingsubmitthankMessage"]}
               </p>
-              {/* <button
-                onClick={() => setSubmitSuccess(false)}
-                className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#206645] hover:bg-[#185536] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#206645]"
-              >
-                Add Another Listing
-              </button> */}
             </div>
           ) : (
             <form
@@ -1280,7 +1385,7 @@ const AddListingPage = ({ category = "" }) => {
                         {
                           label: messages["emailLabel"],
                           name: "email",
-                          type: "email",
+                          type: "text",
                         },
                         {
                           label: messages["phoneLabel"],
