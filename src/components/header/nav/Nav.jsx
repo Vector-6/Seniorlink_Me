@@ -20,6 +20,7 @@ const Nav = () => {
       <NavLink path="/">{messages['homeTitle']}</NavLink>
       <NavLink path="/about-us">{messages['aboutusTitle']}</NavLink>
       <NavLink path="/services">{messages['termsofuseTitle']}</NavLink>
+      <NavLink path="/faq">FAQ</NavLink>
 
       <div className="lg:hidden mt-10">
         <PrimaryButton>{messages['contactusTitle']}</PrimaryButton>
