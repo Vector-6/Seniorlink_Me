@@ -389,5 +389,35 @@
   "settingTitle": "Ustawienia",
   "adminsettingsTitle": "Ustawienia platformy administracyjnej",
   "supportcontactTitle": "Kontakt z pomocą",
-  "faqTitle": "Często zadawane pytania"
+  "faqTitle": "Często zadawane pytania",
+  "faq": [
+    [
+      "Czym jest SeniorLink.me?",
+      "SeniorLink.me to serwis, który pomaga łączyć seniorów i ich rodziny z domami opieki, opiekunami, firmami transportowymi, sklepami przyjaznymi seniorom oraz organizacjami wsparcia. To prosta wyszukiwarka i katalog usług przyjaznych seniorom."
+    ],
+    [
+      "Dla kogo jest ten serwis?",
+      "Dla seniorów i ich rodzin, opiekunów szukających zaufanych usług, domów opieki, opiekunów, placówek medycznych, sklepów oraz organizacji, które chcą być łatwo odnalezione przez osoby poszukujące opieki dla seniorów."
+    ],
+    [
+      "Co mogę tutaj znaleźć?",
+      "Znajdziesz tu domy opieki i placówki całodobowe, opiekunów oraz usługi pomocy domowej, transport medyczny i codzienny, sklepy z produktami dla seniorów, instytucje publiczne i NGO wspierające seniorów, oferty pracy i ogłoszenia z branży opiekuńczej (wkrótce)."
+    ],
+    [
+      "Czy korzystanie z SeniorLink.me jest darmowe?",
+      "Tak. Obecnie korzystanie z serwisu jest całkowicie bezpłatne – zarówno dla użytkowników, jak i dla firm dodających swoje profile. Skupiamy się teraz na budowaniu społeczności i rozbudowie bazy miejsc."
+    ],
+    [
+      "Czy mogę dodać swoją firmę lub organizację?",
+      "Tak! Jeśli prowadzisz dom opieki, jesteś opiekunem, sprzedajesz produkty lub oferujesz usługi dla seniorów – możesz dodać swój profil za darmo. Wystarczy założyć konto i uzupełnić informacje."
+    ],
+    [
+      "Kto stoi za tym projektem?",
+      "SeniorLink.me to niezależna inicjatywa stworzona, aby poprawić dostęp do opieki i usług dla seniorów. Nie jesteśmy powiązani z żadną instytucją państwową ani dużą korporacją."
+    ],
+    [
+      "Jakie są plany rozwoju?",
+      "Pracujemy nad funkcjami opinii i ocen użytkowników, filtrowaniem według potrzeb (np. demencja, dieta), bezpośrednim kontaktem z opiekunami lub domami opieki, sekcją wiedzy i porad dla rodzin."
+    ]
+  ]
 }

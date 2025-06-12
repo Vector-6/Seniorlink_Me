@@ -389,5 +389,35 @@
   "settingTitle": "Settings",
   "adminsettingsTitle": "Admin Platform Settings",
   "supportcontactTitle": "Support Contact",
-  "faqTitle": "Frequently Asked Questions"
+  "faqTitle": "Frequently Asked Questions",
+  "faq": [
+    [
+      "What is SeniorLink.me?",
+      "SeniorLink.me is a service that helps connect seniors and their families with care homes, caregivers, transportation companies, senior-friendly shops, and support organizations. It's a simple search engine and directory of senior-friendly services."
+    ],
+    [
+      "Who is this service for?",
+      "For seniors and their families, caregivers seeking trusted services, care homes, caregivers, healthcare facilities, shops, and organizations that want to be easily found by people seeking senior care."
+    ],
+    [
+      "What can I find here?",
+      "You can find care homes and assisted living facilities, caregivers and in-home help services, medical and daily transportation, shops with senior products, public institutions and NGOs supporting seniors, job offers and announcements in the care industry (coming soon)."
+    ],
+    [
+      "Is using SeniorLink.me free?",
+      "No. For now, using the service is completely free – both for users and for companies adding their profiles. We're currently focused on building the community and expanding the place database."
+    ],
+    [
+      "Can I add my company or organization?",
+      "Yes! If you run a care home, are a caregiver, sell products or offer services for seniors – you can add your profile for free. Just create an account and fill in your information."
+    ],
+    [
+      "Who is behind this project?",
+      "SeniorLink.me is an independent initiative created to improve access to care and services for seniors. We are not affiliated with any government institution or large corporation."
+    ],
+    [
+      "What are the development plans?",
+      "We are working on user reviews and rating features, filtering by needs (e.g. dementia, dietary), direct contact with caregivers or care homes, a knowledge and advice section for families."
+    ]
+  ]
 }
