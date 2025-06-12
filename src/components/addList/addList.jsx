@@ -260,8 +260,11 @@ const AddListingPage = ({ category = "" }) => {
       newErrors.phone = "Phone number is invalid";
     if (!formData.address.trim()) newErrors.address = "Address is required";
     if (!formData.city.trim()) newErrors.city = "City is required";
-    if (!formData.description.trim())
+    if (!formData.description.trim()) {
       newErrors.description = "Description is required";
+    } else if (formData.description.trim().length < 100) {
+      newErrors.description = "Description must be at least 100 characters long";
+    }
 
     // Reviews validation
     formData.reviews.forEach((review, idx) => {
