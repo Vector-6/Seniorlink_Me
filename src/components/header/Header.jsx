@@ -13,7 +13,8 @@ import {
   LogOut,
   ChevronDown,
   MessagesSquare,
-  Settings
+  Settings,
+  Key
 } from "lucide-react";
 import { useLang } from "@/contexts/LangContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -129,6 +130,16 @@ const Header = () => {
 
                   {/* Navigation Links */}
                   <div className="py-1">
+                    <Link
+                      href="/changepassword"
+                      className="flex items-center gap-2 px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+                    >
+                      <Key size={16} className="text-[#0077C8]" />
+                      <span>
+                        Change Password
+                      </span>
+                    </Link>
+
                     {user.setList ? (
                       <Link
                         href="/profile"
