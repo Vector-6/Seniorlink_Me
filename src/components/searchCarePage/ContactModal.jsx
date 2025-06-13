@@ -50,7 +50,7 @@ export default function ContactModal({ isOpen, onClose, phone, email, telegram }
 
         {telegram && telegram !== "" && (
           <p className="mb-4">
-            <strong>Telegram:</strong>{" "}
+            <strong>WhatsApp:</strong>{" "}
             <a href={telegram} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
               {telegram}
             </a>

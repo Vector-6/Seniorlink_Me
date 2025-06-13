@@ -689,7 +689,7 @@ const AddListingPage = ({ category = "" }) => {
                   htmlFor="caregiver.telegram"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Telegram
+                  WhatsApp
                 </label>
                 <input
                   type="text"
@@ -830,7 +830,7 @@ const AddListingPage = ({ category = "" }) => {
                   htmlFor="nurse.telegram"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Telegram
+                  WhatsApp
                 </label>
                 <input
                   type="text"
@@ -973,7 +973,7 @@ const AddListingPage = ({ category = "" }) => {
                   htmlFor="volunteer.telegram"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Telegram
+                  WhatsApp
                 </label>
                 <input
                   type="text"
@@ -1068,7 +1068,7 @@ const AddListingPage = ({ category = "" }) => {
                   htmlFor="transport.telegram"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Telegram
+                  WhatsApp
                 </label>
                 <input
                   type="text"

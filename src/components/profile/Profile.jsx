@@ -317,7 +317,7 @@ export default function ProfileComponent() {
                     href={userData[userData.entryType].telegram}
                     className="font-semibold text-[#206645] hover:underline"
                   >
-                    Telegram
+                   WhatsApp
                   </a>
                 </div>
               </div>
@@ -472,7 +472,7 @@ export default function ProfileComponent() {
                     href={userData[userData.entryType].telegram}
                     className="font-semibold text-[#206645] hover:underline"
                   >
-                    Telegram
+                    WhatsApp
                   </a>
                 </div>
               </div>

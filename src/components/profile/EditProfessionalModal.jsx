@@ -314,7 +314,7 @@ export default function EditProfessionalModal({
                   htmlFor="caregiver.telegram"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Telegram
+                  WhatsApp
                 </label>
                 <input
                   type="text"
@@ -455,7 +455,7 @@ export default function EditProfessionalModal({
                   htmlFor="nurse.telegram"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Telegram
+                  WhatsApp
                 </label>
                 <input
                   type="text"
@@ -596,7 +596,7 @@ export default function EditProfessionalModal({
                   htmlFor="volunteer.telegram"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Telegram
+                  WhatsApp
                 </label>
                 <input
                   type="text"
@@ -691,7 +691,7 @@ export default function EditProfessionalModal({
                   htmlFor="transport.telegram"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Telegram
+                  WhatsApp
                 </label>
                 <input
                   type="text"
