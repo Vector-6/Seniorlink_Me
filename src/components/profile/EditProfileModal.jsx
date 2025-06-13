@@ -40,20 +40,20 @@ export default function EditProfileModal({ open, onClose, initialValues = {}, on
   const validate = () => {
     const newErrors = {};
     if (!fields.city.trim()) {
-      newErrors.city = messages["cityRequired"] || "City is required";
+      newErrors.city = messages["cityrequiredError"];
     }
     if (!fields.address.trim()) {
-      newErrors.address = messages["addressRequired"] || "Address is required";
+      newErrors.address = messages["addressrequiredError"];
     }
     if (!fields.phone.trim()) {
-      newErrors.phone = messages["phoneRequired"] || "Phone is required";
+      newErrors.phone = messages["phonerequriedError"];
     } else if (!isValidPhone(fields.phone)) {
-      newErrors.phone = messages["phoneInvalid"] || "Phone number is invalid";
+      newErrors.phone = messages["phoneinvalidError"];
     }
     if (!fields.email.trim()) {
-      newErrors.email = messages["emailRequired"] || "Email is required";
+      newErrors.email = messages["emailrequiredError"];
     } else if (!isValidEmail(fields.email)) {
-      newErrors.email = messages["emailInvalid"] || "Email is invalid";
+      newErrors.email = messages["emailvalidError"];
     }
     return newErrors;
   };

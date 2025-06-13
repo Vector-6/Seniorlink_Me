@@ -39,15 +39,15 @@ export default function EditReviewModal({
   const validate = () => {
     const newErrors = {};
     if (!fields.name.trim()) {
-      newErrors.name = messages["nameRequired"] || "Name is required";
+      newErrors.name = messages["namerequiredError"];
     }
     if (!fields.phone.trim()) {
-      newErrors.phone = messages["phoneRequired"] || "Phone number is required";
+      newErrors.phone = messages["phonerequriedError"];
     } else if (!isValidPhone(fields.phone)) {
-      newErrors.phone = messages["phoneInvalid"] || "Phone number is invalid";
+      newErrors.phone = messages["phoneinvalidError"];
     }
     if (!fields.text.trim()) {
-      newErrors.text = messages["reviewRequired"] || "Review text is required";
+      newErrors.text = messages["reviewrequiredError"];
     }
     return newErrors;
   };

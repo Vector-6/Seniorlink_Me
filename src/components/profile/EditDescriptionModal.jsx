@@ -9,7 +9,7 @@ export default function EditDescriptionModal({ open, onClose, initialValue = "",
   const handleSubmit = (e) => {
     e.preventDefault();
     if (description.trim().length < 100) {
-      setError(messages['descriptionTooShort'] || "Description must be at least 100 characters.");
+      setError(messages['descriptioncharactersError']);
       return;
     }
     onSave(description);

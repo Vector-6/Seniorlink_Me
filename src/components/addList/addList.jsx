@@ -254,22 +254,22 @@ const AddListingPage = ({ category = "" }) => {
 
     // General fields
     if (!formData.entryType)
-      newErrors.entryType = "Please select an entry type";
-    if (!formData.name.trim()) newErrors.name = "Name is required";
-    if (!formData.email) newErrors.email = "Email is required";
+      newErrors.entryType = messages['entrytypeError'];
+    if (!formData.name.trim()) newErrors.name = messages['namerequiredError'];
+    if (!formData.email) newErrors.email = messages['emailrequiredError'];
     else if (!/\S+@\S+\.\S+/.test(formData.email))
-      newErrors.email = "Email is invalid";
-    if (!formData.phone) newErrors.phone = "Phone number is required";
+      newErrors.email = messages['emailvalidError'];
+    if (!formData.phone) newErrors.phone = messages['phonerequriedError'];
     else if (
       !/^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(formData.phone.replace(/\s/g, ""))
     )
-      newErrors.phone = "Phone number is invalid";
-    if (!formData.address.trim()) newErrors.address = "Address is required";
-    if (!formData.city.trim()) newErrors.city = "City is required";
+      newErrors.phone = messages['phoneinvalidError'];
+    if (!formData.address.trim()) newErrors.address = messages['addressrequriedError'];
+    if (!formData.city.trim()) newErrors.city = messages['cityrequiredError'];
     if (!formData.description.trim()) {
-      newErrors.description = "Description is required";
+      newErrors.description = messages['descriptionrequiredError'];
     } else if (formData.description.trim().length < 100) {
-      newErrors.description = "Description must be at least 100 characters long";
+      newErrors.description = messages['descriptioncharactersError'];
     }
 
     // Reviews validation
@@ -289,20 +289,20 @@ const AddListingPage = ({ category = "" }) => {
     // Dynamic fields by entry type
     if (formData.entryType === "careHome") {
       if (!formData.careHome.capacity)
-        newErrors["careHome.capacity"] = "Capacity is required";
+        newErrors["careHome.capacity"] = messages['capacityrequiredError'];
       else if (!isNumber(formData.careHome.capacity))
-        newErrors["careHome.capacity"] = "Capacity must be a number";
+        newErrors["careHome.capacity"] = messages['capacitynumberError'];
       if (!formData.careHome.monthlyPrice)
-        newErrors["careHome.monthlyPrice"] = "Monthly price is required";
+        newErrors["careHome.monthlyPrice"] = messages['monthlyrequiredError'];
       else if (!isFloat(formData.careHome.monthlyPrice))
         newErrors["careHome.monthlyPrice"] =
-          "Monthly price must be a number or range (e.g., 4500-6000)";
+          messages['monthlynumberError'];
       if (!formData.careHome.specializations.trim())
-        newErrors["careHome.specializations"] = "Specializations are required";
+        newErrors["careHome.specializations"] = messages['specializationsrequiredError'];
       if (formData.careHome.amenities.length === 0)
-        newErrors["careHome.amenities"] = "Select at least one amenity";
+        newErrors["careHome.amenities"] = messages['amenityError'];
       if (formData.careHome.map && !isUrl(formData.careHome.map))
-        newErrors["careHome.map"] = "Map must be a valid URL";
+        newErrors["careHome.map"] = messages['mapvalidError'];
     }
 
     if (
@@ -313,69 +313,69 @@ const AddListingPage = ({ category = "" }) => {
       const section = formData[formData.entryType];
       if (!section.experience)
         newErrors[`${formData.entryType}.experience`] =
-          "Experience is required";
+          messages['experiencerequiredError'];
       else if (!isNumber(section.experience))
         newErrors[`${formData.entryType}.experience`] =
-          "Experience must be a number";
+          messages['experiencenumberError'];
       if (!section.hourlyRate)
         newErrors[`${formData.entryType}.hourlyRate`] =
-          "Hourly rate is required";
+          messages['hourlyrequiredError'];
       else if (!isFloat(section.hourlyRate))
         newErrors[`${formData.entryType}.hourlyRate`] =
-          "Hourly rate must be a number or range (e.g., 30-35)";
+          messages['hourlynumberError'];
       if (!section.specializations || section.specializations.length === 0)
         newErrors[`${formData.entryType}.specializations`] =
-          "Select at least one specialization";
+          messages['specializationselectError'];
       if (!section.availability)
         newErrors[`${formData.entryType}.availability`] =
-          "Availability is required";
+          messages['availabilityrequiredError'];
       if (section.telegram && !/^https:\/\/t\.me\/.+/.test(section.telegram))
         newErrors[`${formData.entryType}.telegram`] =
-          "Telegram must be a valid t.me link";
+          messages['telegramvalidError'];
     }
 
     if (formData.entryType === "transport") {
       if (!formData.transport.serviceArea.trim())
-        newErrors["transport.serviceArea"] = "Service area is required";
+        newErrors["transport.serviceArea"] = messages['servicearearequiredError'];
       if (!formData.transport.hourlyRate)
-        newErrors["transport.hourlyRate"] = "Hourly rate is required";
+        newErrors["transport.hourlyRate"] = messages['hourlyrequiredError'];
       else if (!isFloat(formData.transport.hourlyRate))
         newErrors["transport.hourlyRate"] =
-          "Hourly rate must be a number or range";
+          messages['hourlynumberError'];
       if (!formData.transport.availability)
-        newErrors["transport.availability"] = "Availability is required";
+        newErrors["transport.availability"] = messages['availabilityrequiredError'];
       if (
         formData.transport.telegram &&
         !/^https:\/\/t\.me\/.+/.test(formData.transport.telegram)
       )
-        newErrors["transport.telegram"] = "Telegram must be a valid t.me link";
+        newErrors["transport.telegram"] = messages['telegramvalidError'];
     }
 
     if (formData.entryType === "store") {
       if (formData.store.productCategories.length === 0)
         newErrors["store.productCategories"] =
-          "At least one product category is required";
+          messages['productcategoryrequriedError'];
       if (!formData.store.openingHours.trim())
-        newErrors["store.openingHours"] = "Opening hours are required";
+        newErrors["store.openingHours"] = messages['openinghourrequiredError'];
       if (formData.store.websiteUrl && !isUrl(formData.store.websiteUrl))
-        newErrors["store.websiteUrl"] = "Website must be a valid URL";
+        newErrors["store.websiteUrl"] = messages['websitevalidError'];
       if (formData.store.map && !isUrl(formData.store.map))
-        newErrors["store.map"] = "Map must be a valid URL";
+        newErrors["store.map"] = messages['mapvalidError'];
     }
 
     if (formData.entryType === "institution") {
       if (!formData.institution.category)
-        newErrors["institution.category"] = "Institution category is required";
+        newErrors["institution.category"] = messages['institutioncategoryrequiredError'];
       if (
         formData.institution.websiteUrl &&
         !isUrl(formData.institution.websiteUrl)
       )
-        newErrors["institution.websiteUrl"] = "Website must be a valid URL";
+        newErrors["institution.websiteUrl"] = messages['websitevalidError'];
     }
 
     // Photo validation
     if (photos.length === 0)
-      newErrors.photos = "Please upload at least one photo";
+      newErrors.photos = messages['photouploadleastError'];
 
     return newErrors;
   };

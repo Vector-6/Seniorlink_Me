@@ -246,7 +246,7 @@ export default function ProfileComponent() {
       case "volunteer":
         return messages["volunteerTitle"];
       case "institution":
-        return messages["institutionTitle"];
+        return messages["findinstitutionTitle"];
       default:
         return "Profile";
     }

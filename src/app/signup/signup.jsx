@@ -47,25 +47,23 @@ const SignUp = () => {
     let valid = true;
 
     if (!email) {
-      setEmailError(messages['fillallfieldsTitle'] || "Please fill all fields.");
+      setEmailError(messages['fillallfieldsTitle']);
       valid = false;
     } else if (!validateEmail(email)) {
-      setEmailError(messages['invalidemailTitle'] || "Invalid email address.");
+      setEmailError(messages['emailvalidError']);
       valid = false;
     }
 
     if (!password) {
-      setPasswordError(messages['fillallfieldsTitle'] || "Please fill all fields.");
+      setPasswordError(messages['fillallfieldsTitle']);
       valid = false;
     } else if (!validatePassword(password)) {
-      setPasswordError(messages['weakpasswordTitle'] || 
-        "Password must be at least 8 characters, and include uppercase, lowercase, number, and special character."
-      );
+      setPasswordError(messages['weakpasswordTitle']);
       valid = false;
     }
 
     if (!policyChecked) {
-      setPolicyError(messages['policyagreementrequired'] || "You must agree to the privacy policy and terms.");
+      setPolicyError(messages['policyagreementrequired']);
       valid = false;
     }
 
@@ -87,7 +85,7 @@ const SignUp = () => {
       });
       router.push("/");
     } catch (err) {
-      setError(err.message=="Firebase: Error (auth/email-already-in-use)." ? messages['emailalreadyinuseTitle'] || "This e-mail already exists" : err.message);
+      setError(err.message=="Firebase: Error (auth/email-already-in-use)." ? messages['emailalreadyinuseTitle'] : err.message);
       console.error(err);
     } finally {
       setIsLoading(false);
@@ -100,7 +98,7 @@ const SignUp = () => {
     setPasswordError('');
     setPolicyError('');
     if (!policyChecked) {
-      setPolicyError(messages['policyagreementrequired'] || "You must agree to the privacy policy and terms.");
+      setPolicyError(messages['policyagreementrequired']);
       return;
     }
     try {
@@ -123,25 +121,6 @@ const SignUp = () => {
         });
       }
       router.push("/");
-    } catch (err) {
-      setError(err.message);
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleFacebookSignUp = async () => {
-    setError('');
-    setPolicyError('');
-    if (!policyChecked) {
-      setPolicyError(messages['policyagreementrequired'] || "You must agree to the privacy policy and terms.");
-      return;
-    }
-    try {
-      setIsLoading(true);
-      await signInWithPopup(auth, facebookProvider);
-      // Redirect or show success message
     } catch (err) {
       setError(err.message);
       console.error(err);
