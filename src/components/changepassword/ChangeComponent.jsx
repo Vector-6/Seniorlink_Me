@@ -84,7 +84,7 @@ const ChangePasswordComponent = () => {
       setConfirmPassword("");
       toast.success("Changed password successfully!");
     } catch (err) {
-      setError(err.message || "Failed to change password.");
+      setError(err.message == "Firebase: Error (auth/invalid-credential)."?"Incorrect password!" :"Failed to change password.");
     } finally {
       setIsLoading(false);
     }
