@@ -6,9 +6,14 @@ import PrimaryButton from "@/components/primaryButton/PrimaryButton";
 import { NavContext } from "@/contexts/Nav";
 import { useLang } from "@/contexts/LangContext";
 
+// Import icons from react-icons
+import { FaHome, FaInfoCircle, FaCogs, FaQuestionCircle, FaEnvelope } from "react-icons/fa";
+
+const iconSize = 22; // Adjust this value for your preferred size
+
 const Nav = () => {
   const { isMenuOpened, setIsMenuOpened } = useContext(NavContext);
-  const {messages} = useLang();
+  const { messages } = useLang();
 
   return (
     <nav
@@ -17,13 +22,31 @@ const Nav = () => {
         isMenuOpened && styles.navActive
       } flex gap-1 lg:gap-4 shadow lg:shadow-none dark:bg-slate-800 lg:dark:bg-transparent`}
     >
-      <NavLink path="/">{messages['homeTitle']}</NavLink>
-      <NavLink path="/about-us">{messages['aboutusTitle']}</NavLink>
-      <NavLink path="/services">{messages['termsofuseTitle']}</NavLink>
-      <NavLink path="/faq">FAQ</NavLink>
+      <NavLink path="/">
+        <FaHome size={iconSize} className="inline mr-2 align-middle" />
+        {messages['homeTitle']}
+      </NavLink>
+
+      <NavLink path="/about-us">
+        <FaInfoCircle size={iconSize} className="inline mr-2 align-middle" />
+        {messages['aboutusTitle']}
+      </NavLink>
+
+      <NavLink path="/services">
+        <FaCogs size={iconSize} className="inline mr-2 align-middle" />
+        {messages['termsofuseTitle']}
+      </NavLink>
+
+      <NavLink path="/faq">
+        <FaQuestionCircle size={iconSize} className="inline mr-2 align-middle" />
+        FAQ
+      </NavLink>
 
       <div className="lg:hidden mt-10">
-        <PrimaryButton>{messages['contactusTitle']}</PrimaryButton>
+        <PrimaryButton>
+          <FaEnvelope size={iconSize} className="inline mr-2 align-middle" />
+          {messages['contactusTitle']}
+        </PrimaryButton>
       </div>
     </nav>
   );
