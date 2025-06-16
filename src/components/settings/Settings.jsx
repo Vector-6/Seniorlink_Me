@@ -19,46 +19,21 @@ import { useRouter } from "next/navigation";
 export default function SettingsComponent() {
   const [initialSettings, setInitialSettings] = useState({});
   const [settings, setSettings] = useState(initialSettings);
-  const [loading, setLoading] = useState(false);
+  const [submitLoading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const { messages } = useLang();
   const [isLoading, setIsLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const {user} = useAuth();
+  const {user, loading} = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!loading && !user.email) {
       router.push("/signin");
     }
-    const fetchAdminStatus = async () => {
-      if (user) {
-        try {
-          const userDocRef = doc(db, "users", user.email);
-          const userDocSnap = await getDoc(userDocRef);
-          if (userDocSnap.exists()) {
-            const userData = userDocSnap.data();
-            setIsAdmin(userData.isAdministrator === true);
-          } else {
-            setIsAdmin(false);
-            router.push("/");
-          }
-        } catch (error) {
-          console.error("Error fetching admin status:", error);
-          setIsAdmin(false);
-          router.push("/");
-        }
-      } else {
-        setIsAdmin(false);
-        router.push("/");
-      }
-    };
-
-    fetchAdminStatus();
-    // if(!isAdmin) {
-    //     router.push('/');
-    // }
+    if(!loading && !user.isAdmin) {
+      router.push("/");
+    }
   }, [user, loading, router]);
 
   useEffect(() => {
@@ -187,10 +162,10 @@ export default function SettingsComponent() {
           <button
             type="submit"
             className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition"
-            disabled={loading}
+            disabled={submitLoading}
           >
             <FaSave />
-            {loading ? (
+            {submitLoading ? (
               <span className="flex items-center justify-center">
                 <svg
                   className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
@@ -217,15 +192,6 @@ export default function SettingsComponent() {
             ) : (
               messages["savechangesTitle"]
             )}
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 bg-gray-200 text-gray-700 px-6 py-2 rounded hover:bg-gray-300 transition"
-            onClick={handleCancel}
-            disabled={loading}
-          >
-            <FaTimes />
-            {messages["cancelTitle"]}
           </button>
         </div>
       </form>
