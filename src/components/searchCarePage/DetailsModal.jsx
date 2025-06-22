@@ -27,7 +27,7 @@ export default function DetailsModal({
     <>
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black bg-opacity-10 backdrop-blur-sm z-50 transition-opacity"
+        className="fixed inset-0 bg-black bg-opacity-10 backdrop-blur-sm z-50"
         onClick={onClose}
       />
 

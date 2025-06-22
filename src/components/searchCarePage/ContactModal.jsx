@@ -17,7 +17,7 @@ export default function ContactModal({ isOpen, onClose, phone, email, telegram }
 
   return (
     <div
-      className="fixed inset-0 bg-black bg-opacity-20 flex items-center justify-center z-50"
+      className="fixed inset-0 bg-black bg-opacity-10 flex items-center backdrop-blur-sm justify-center z-50"
       onClick={onClose}
     >
       <div
