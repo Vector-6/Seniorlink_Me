@@ -82,7 +82,7 @@ const Footer = () => {
             <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
               {messages["footerContent"]}
             </p>
-            <div className="flex space-x-4">
+            {/* <div className="flex space-x-4">
               <Link
                 href=""
                 className="bg-gray-100 dark:bg-gray-800 p-2 rounded-full text-[#206645] dark:text-green-400 hover:bg-[#206645] hover:text-white dark:hover:bg-green-400 dark:hover:text-gray-900 transition-colors duration-300"
@@ -111,7 +111,7 @@ const Footer = () => {
                 <Linkedin size={18} />
                 <span className="sr-only">LinkedIn</span>
               </Link>
-            </div>
+            </div> */}
           </motion.div>
 
           {/* Quick Links */}
