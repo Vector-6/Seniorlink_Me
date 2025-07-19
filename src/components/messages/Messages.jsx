@@ -43,10 +43,9 @@ const Messages = () => {
       try {
         setIsLoading(true);
         const messagesRef = collection(db, "messages");
-        const q = query(messagesRef, orderBy("createdAt", "desc"));
-        const querySnapshot = await getDocs(q);
+        const querySnapshot = await getDocs(messagesRef);
         // Combine data from both collections
-        const data = querySnapshot.docs.map((doc) => {
+        let data = querySnapshot.docs.map((doc) => {
           return {
             id: doc.id,
             email: doc.data().email,
@@ -59,7 +58,12 @@ const Messages = () => {
             createdAt: doc.data().createdAt,
           };
         });
-        console.log(data);
+        // Sort by createdAt (latest first)
+        data = data.sort((a, b) => {
+          const dateA = new Date(a.createdAt);
+          const dateB = new Date(b.createdAt);
+          return dateB - dateA;
+        });
         setContacts(data);
       } catch (error) {
         console.error("Error fetching listings:", error);
