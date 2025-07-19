@@ -271,109 +271,109 @@ const AddListingPage = ({ category = "" }) => {
     }
 
     // Reviews validation
-    formData.reviews.forEach((review, idx) => {
-      if (!review.name.trim())
-        newErrors[`reviews.${idx}.name`] = "Reviewer name is required";
-      if (!review.phone.trim())
-        newErrors[`reviews.${idx}.phone`] = "Reviewer phone is required";
-      else if (
-        !/^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(review.phone.replace(/\s/g, ""))
-      )
-        newErrors[`reviews.${idx}.phone`] = "Reviewer phone is invalid";
-      if (!review.text.trim())
-        newErrors[`reviews.${idx}.text`] = "Review text is required";
-    });
+    // formData.reviews.forEach((review, idx) => {
+    //   if (!review.name.trim())
+    //     newErrors[`reviews.${idx}.name`] = "Reviewer name is required";
+    //   if (!review.phone.trim())
+    //     newErrors[`reviews.${idx}.phone`] = "Reviewer phone is required";
+    //   else if (
+    //     !/^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(review.phone.replace(/\s/g, ""))
+    //   )
+    //     newErrors[`reviews.${idx}.phone`] = "Reviewer phone is invalid";
+    //   if (!review.text.trim())
+    //     newErrors[`reviews.${idx}.text`] = "Review text is required";
+    // });
 
     // Dynamic fields by entry type
-    if (formData.entryType === "careHome") {
-      if (!formData.careHome.capacity)
-        newErrors["careHome.capacity"] = messages['capacityrequiredError'];
-      else if (!isNumber(formData.careHome.capacity))
-        newErrors["careHome.capacity"] = messages['capacitynumberError'];
-      if (!formData.careHome.monthlyPrice)
-        newErrors["careHome.monthlyPrice"] = messages['monthlyrequiredError'];
-      else if (!isFloat(formData.careHome.monthlyPrice))
-        newErrors["careHome.monthlyPrice"] =
-          messages['monthlynumberError'];
-      if (!formData.careHome.specializations.trim())
-        newErrors["careHome.specializations"] = messages['specializationsrequiredError'];
-      if (formData.careHome.amenities.length === 0)
-        newErrors["careHome.amenities"] = messages['amenityError'];
-      if (formData.careHome.map && !isUrl(formData.careHome.map))
-        newErrors["careHome.map"] = messages['mapvalidError'];
-    }
+    // if (formData.entryType === "careHome") {
+    //   if (!formData.careHome.capacity)
+    //     newErrors["careHome.capacity"] = messages['capacityrequiredError'];
+    //   else if (!isNumber(formData.careHome.capacity))
+    //     newErrors["careHome.capacity"] = messages['capacitynumberError'];
+    //   if (!formData.careHome.monthlyPrice)
+    //     newErrors["careHome.monthlyPrice"] = messages['monthlyrequiredError'];
+    //   else if (!isFloat(formData.careHome.monthlyPrice))
+    //     newErrors["careHome.monthlyPrice"] =
+    //       messages['monthlynumberError'];
+    //   if (!formData.careHome.specializations.trim())
+    //     newErrors["careHome.specializations"] = messages['specializationsrequiredError'];
+    //   if (formData.careHome.amenities.length === 0)
+    //     newErrors["careHome.amenities"] = messages['amenityError'];
+    //   if (formData.careHome.map && !isUrl(formData.careHome.map))
+    //     newErrors["careHome.map"] = messages['mapvalidError'];
+    // }
 
-    if (
-      formData.entryType === "caregiver" ||
-      formData.entryType === "nurse" ||
-      formData.entryType === "volunteer"
-    ) {
-      const section = formData[formData.entryType];
-      if (!section.experience)
-        newErrors[`${formData.entryType}.experience`] =
-          messages['experiencerequiredError'];
-      else if (!isNumber(section.experience))
-        newErrors[`${formData.entryType}.experience`] =
-          messages['experiencenumberError'];
-      if (!section.hourlyRate)
-        newErrors[`${formData.entryType}.hourlyRate`] =
-          messages['hourlyrequiredError'];
-      else if (!isFloat(section.hourlyRate))
-        newErrors[`${formData.entryType}.hourlyRate`] =
-          messages['hourlynumberError'];
-      if (!section.specializations || section.specializations.length === 0)
-        newErrors[`${formData.entryType}.specializations`] =
-          messages['specializationselectError'];
-      if (!section.availability)
-        newErrors[`${formData.entryType}.availability`] =
-          messages['availabilityrequiredError'];
-      if (section.telegram && !/^https:\/\/t\.me\/.+/.test(section.telegram))
-        newErrors[`${formData.entryType}.telegram`] =
-          messages['telegramvalidError'];
-    }
+    // if (
+    //   formData.entryType === "caregiver" ||
+    //   formData.entryType === "nurse" ||
+    //   formData.entryType === "volunteer"
+    // ) {
+    //   const section = formData[formData.entryType];
+    //   if (!section.experience)
+    //     newErrors[`${formData.entryType}.experience`] =
+    //       messages['experiencerequiredError'];
+    //   else if (!isNumber(section.experience))
+    //     newErrors[`${formData.entryType}.experience`] =
+    //       messages['experiencenumberError'];
+    //   if (!section.hourlyRate)
+    //     newErrors[`${formData.entryType}.hourlyRate`] =
+    //       messages['hourlyrequiredError'];
+    //   else if (!isFloat(section.hourlyRate))
+    //     newErrors[`${formData.entryType}.hourlyRate`] =
+    //       messages['hourlynumberError'];
+    //   if (!section.specializations || section.specializations.length === 0)
+    //     newErrors[`${formData.entryType}.specializations`] =
+    //       messages['specializationselectError'];
+    //   if (!section.availability)
+    //     newErrors[`${formData.entryType}.availability`] =
+    //       messages['availabilityrequiredError'];
+    //   if (section.telegram && !/^https:\/\/t\.me\/.+/.test(section.telegram))
+    //     newErrors[`${formData.entryType}.telegram`] =
+    //       messages['telegramvalidError'];
+    // }
 
-    if (formData.entryType === "transport") {
-      if (!formData.transport.serviceArea.trim())
-        newErrors["transport.serviceArea"] = messages['servicearearequiredError'];
-      if (!formData.transport.hourlyRate)
-        newErrors["transport.hourlyRate"] = messages['hourlyrequiredError'];
-      else if (!isFloat(formData.transport.hourlyRate))
-        newErrors["transport.hourlyRate"] =
-          messages['hourlynumberError'];
-      if (!formData.transport.availability)
-        newErrors["transport.availability"] = messages['availabilityrequiredError'];
-      if (
-        formData.transport.telegram &&
-        !/^https:\/\/t\.me\/.+/.test(formData.transport.telegram)
-      )
-        newErrors["transport.telegram"] = messages['telegramvalidError'];
-    }
+    // if (formData.entryType === "transport") {
+    //   if (!formData.transport.serviceArea.trim())
+    //     newErrors["transport.serviceArea"] = messages['servicearearequiredError'];
+    //   if (!formData.transport.hourlyRate)
+    //     newErrors["transport.hourlyRate"] = messages['hourlyrequiredError'];
+    //   else if (!isFloat(formData.transport.hourlyRate))
+    //     newErrors["transport.hourlyRate"] =
+    //       messages['hourlynumberError'];
+    //   if (!formData.transport.availability)
+    //     newErrors["transport.availability"] = messages['availabilityrequiredError'];
+    //   if (
+    //     formData.transport.telegram &&
+    //     !/^https:\/\/t\.me\/.+/.test(formData.transport.telegram)
+    //   )
+    //     newErrors["transport.telegram"] = messages['telegramvalidError'];
+    // }
 
-    if (formData.entryType === "store") {
-      if (formData.store.productCategories.length === 0)
-        newErrors["store.productCategories"] =
-          messages['productcategoryrequriedError'];
-      if (!formData.store.openingHours.trim())
-        newErrors["store.openingHours"] = messages['openinghourrequiredError'];
-      if (formData.store.websiteUrl && !isUrl(formData.store.websiteUrl))
-        newErrors["store.websiteUrl"] = messages['websitevalidError'];
-      if (formData.store.map && !isUrl(formData.store.map))
-        newErrors["store.map"] = messages['mapvalidError'];
-    }
+    // if (formData.entryType === "store") {
+    //   if (formData.store.productCategories.length === 0)
+    //     newErrors["store.productCategories"] =
+    //       messages['productcategoryrequriedError'];
+    //   if (!formData.store.openingHours.trim())
+    //     newErrors["store.openingHours"] = messages['openinghourrequiredError'];
+    //   if (formData.store.websiteUrl && !isUrl(formData.store.websiteUrl))
+    //     newErrors["store.websiteUrl"] = messages['websitevalidError'];
+    //   if (formData.store.map && !isUrl(formData.store.map))
+    //     newErrors["store.map"] = messages['mapvalidError'];
+    // }
 
-    if (formData.entryType === "institution") {
-      if (!formData.institution.category)
-        newErrors["institution.category"] = messages['institutioncategoryrequiredError'];
-      if (
-        formData.institution.websiteUrl &&
-        !isUrl(formData.institution.websiteUrl)
-      )
-        newErrors["institution.websiteUrl"] = messages['websitevalidError'];
-    }
+    // if (formData.entryType === "institution") {
+    //   if (!formData.institution.category)
+    //     newErrors["institution.category"] = messages['institutioncategoryrequiredError'];
+    //   if (
+    //     formData.institution.websiteUrl &&
+    //     !isUrl(formData.institution.websiteUrl)
+    //   )
+    //     newErrors["institution.websiteUrl"] = messages['websitevalidError'];
+    // }
 
     // Photo validation
-    if (photos.length === 0)
-      newErrors.photos = messages['photouploadleastError'];
+    // if (photos.length === 0)
+    //   newErrors.photos = messages['photouploadleastError'];
 
     return newErrors;
   };
