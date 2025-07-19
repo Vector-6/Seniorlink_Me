@@ -268,8 +268,6 @@ const AddListingPage = ({ category = "" }) => {
     if (!formData.city.trim()) newErrors.city = messages['cityrequiredError'];
     if (!formData.description.trim()) {
       newErrors.description = messages['descriptionrequiredError'];
-    } else if (formData.description.trim().length < 100) {
-      newErrors.description = messages['descriptioncharactersError'];
     }
 
     // Reviews validation
