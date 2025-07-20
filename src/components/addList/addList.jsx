@@ -260,10 +260,6 @@ const AddListingPage = ({ category = "" }) => {
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = messages['emailvalidError'];
     if (!formData.phone) newErrors.phone = messages['phonerequriedError'];
-    else if (
-      !/^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(formData.phone.replace(/\s/g, ""))
-    )
-      newErrors.phone = messages['phoneinvalidError'];
     if (!formData.address.trim()) newErrors.address = messages['addressrequriedError'];
     if (!formData.city.trim()) newErrors.city = messages['cityrequiredError'];
     if (!formData.description.trim()) {
