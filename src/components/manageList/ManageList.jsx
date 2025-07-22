@@ -2,9 +2,8 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useLang } from "@/contexts/LangContext";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, query, orderBy, doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/firebase/firestore";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -49,7 +48,8 @@ const ManageListPage = () => {
     const fetchListings = async () => {
       try {
         setIsLoading(true);
-        const querySnapshot1 = await getDocs(collection(db, "lists"));
+        const listsQuery = query(collection(db, "lists"), orderBy("createdAt", "desc"));
+        const querySnapshot1 = await getDocs(listsQuery);
         const querySnapshot2 = await getDocs(collection(db, "users"));
         // Combine data from both collections
         const data = querySnapshot1.docs.map((doc) => {
