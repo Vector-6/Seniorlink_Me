@@ -84,7 +84,7 @@ const SearchCare = ({ category = "all" }) => {
           })
           .filter((item) => item !== null);
         console.log(data);
-        // setFilteredResults(data);
+        setFilteredResults(data);
         // resetFilters();
         setListings(data);
       } catch (error) {
