@@ -260,7 +260,7 @@ const AddListingPage = ({ category = "" }) => {
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = messages['emailvalidError'];
     if (!formData.phone) newErrors.phone = messages['phonerequriedError'];
-    else if (!/^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(formData.phone.replace(/\s/g, "")))
+    else if (!/^(\+[1,9]\d{9,15})$/.test(formData.phone.replace(/\s/g, "")))
       newErrors.phone = "Phone number is invalid"
     if (!formData.address.trim()) newErrors.address = messages['addressrequriedError'];
     if (!formData.city.trim()) newErrors.city = messages['cityrequiredError'];
@@ -275,7 +275,7 @@ const AddListingPage = ({ category = "" }) => {
     //   if (!review.phone.trim())
     //     newErrors[`reviews.${idx}.phone`] = "Reviewer phone is required";
     //   else if (
-    //     !/^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(review.phone.replace(/\s/g, ""))
+    //     !/^(\+\d{1,4}[\s-]?)?(\d{9,15})$/.test(review.phone.replace(/\s/g, ""))
     //   )
     //     newErrors[`reviews.${idx}.phone`] = "Reviewer phone is invalid";
     //   if (!review.text.trim())
@@ -1386,28 +1386,33 @@ const AddListingPage = ({ category = "" }) => {
                           label: messages["businessnameLabel"],
                           name: "name",
                           type: "text",
+                          placeholder: "Full Name"
                         },
                         {
                           label: messages["emailLabel"],
                           name: "email",
                           type: "text",
+                          placeholder: "Email"
                         },
                         {
                           label: messages["phoneLabel"],
                           name: "phone",
                           type: "tel",
+                          placeholder: "+48781909771"
                         },
                         {
                           label: messages["addressLabel"],
                           name: "address",
                           type: "text",
+                          placeholder: "Address"
                         },
                         {
                           label: messages["cityLabel"],
                           name: "city",
                           type: "text",
+                          placeholder: "City"
                         },
-                      ].map(({ label, name, type }) => (
+                      ].map(({ label, name, type, placeholder }) => (
                         <div key={name}>
                           <label
                             htmlFor={name}
@@ -1421,6 +1426,7 @@ const AddListingPage = ({ category = "" }) => {
                             name={name}
                             value={formData[name]}
                             onChange={handleChange}
+                            placeholder={placeholder}
                             className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] dark:focus:ring-[#3b9ede] focus:outline-none"
                           />
                           {renderError(name)}
