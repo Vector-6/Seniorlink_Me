@@ -260,6 +260,8 @@ const AddListingPage = ({ category = "" }) => {
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = messages['emailvalidError'];
     if (!formData.phone) newErrors.phone = messages['phonerequriedError'];
+    else if (!/^(\+?\d{1,4}[\s-]?)?(\d{9,15})$/.test(review.phone.replace(/\s/g, "")))
+      newErrors.phone = "Phone number is invalid"
     if (!formData.address.trim()) newErrors.address = messages['addressrequriedError'];
     if (!formData.city.trim()) newErrors.city = messages['cityrequiredError'];
     if (!formData.description.trim()) {
@@ -368,8 +370,8 @@ const AddListingPage = ({ category = "" }) => {
     // }
 
     // Photo validation
-    // if (photos.length === 0)
-    //   newErrors.photos = messages['photouploadleastError'];
+    if (photos.length === 0)
+      newErrors.photos = messages['photouploadleastError'];
 
     return newErrors;
   };
