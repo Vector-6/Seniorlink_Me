@@ -29,7 +29,7 @@ const SearchCare = ({ category = "all" }) => {
   const [viewMode, setViewMode] = useState("list");
   const [specializations, setSpecializations] = useState([]);
   const [availability, setAvailability] = useState("any");
-  const [verifiedOnly, setVerifiedOnly] = useState(true);
+  // const [verifiedOnly, setVerifiedOnly] = useState(true);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [filteredResults, setFilteredResults] = useState([]);
@@ -148,9 +148,9 @@ const SearchCare = ({ category = "all" }) => {
     
 
     // Filter by verified
-    if (verifiedOnly) {
-      results = results.filter((provider) => provider.verified);
-    }
+    // if (verifiedOnly) {
+    //   results = results.filter((provider) => provider.verified);
+    // }
 
     // Filter by specializations
     if (specializations.length > 0) {
@@ -187,7 +187,7 @@ const SearchCare = ({ category = "all" }) => {
     location,
     providerType,
     sortBy,
-    verifiedOnly,
+    // verifiedOnly,
     specializations,
     availability,
     isLoading,
@@ -200,7 +200,7 @@ const SearchCare = ({ category = "all" }) => {
     setSortBy("relevance");
     setSpecializations([]);
     setAvailability("any");
-    setVerifiedOnly(true);
+    // setVerifiedOnly(true);
   };
 
   // Toggle specialization selection
@@ -453,7 +453,7 @@ const SearchCare = ({ category = "all" }) => {
                   </div>
 
                   {/* Verified Only */}
-                  <div className="flex items-center">
+                  {/* <div className="flex items-center">
                     <input
                       type="checkbox"
                       id="verified"
@@ -467,7 +467,7 @@ const SearchCare = ({ category = "all" }) => {
                     >
                       {messages["verifiedonlyTitle"]}
                     </label>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>
