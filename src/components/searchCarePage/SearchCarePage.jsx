@@ -122,6 +122,11 @@ const SearchCare = ({ category = "all" }) => {
 
     let results = [...listings];
 
+    // Filter by provider type
+    if (providerType !== "all") {
+      results = results.filter((provider) => provider.type === providerType);
+    }
+
     // Filter by search query
     if (searchQuery) {
       results = results.filter(
@@ -140,10 +145,7 @@ const SearchCare = ({ category = "all" }) => {
       console.log(location, results);
     }
 
-    // Filter by provider type
-    if (providerType !== "all") {
-      results = results.filter((provider) => provider.type === providerType);
-    }
+    
 
     // Filter by verified
     if (verifiedOnly) {
