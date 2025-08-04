@@ -1506,7 +1506,7 @@ const AddListingPage = ({ category = "" }) => {
                               handleReviewChange(index, "phone", e.target.value)
                             }
                             className="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] focus:outline-none"
-                            placeholder="+48 123 456 789"
+                            placeholder="+48 781 909 771"
                           />
                         </div>
 
@@ -1732,10 +1732,10 @@ const AddListingPage = ({ category = "" }) => {
                     </a>
                     {messages["callusatTitle"]}
                     <a
-                      href="tel:+48123456789"
+                      href="tel:+48781909771"
                       className="text-[#206645] font-medium hover:text-[#185536]"
                     >
-                      +48 123 456 789
+                      +48 781 909 771
                     </a>
                   </p>
                 </div>
