@@ -90,7 +90,10 @@ const SearchCare = ({ category = "all" }) => {
       } catch (error) {
         console.error("Error fetching listings:", error);
       } finally {
-        setIsLoading(false);
+        setTimeout(() => {
+          console.log("settimeout")
+          setIsLoading(false);
+        }, 1500);
       }
     };
 
