@@ -835,7 +835,7 @@ const SearchCare = ({ category = "all" }) => {
                                   <div className="text-[#206645] font-semibold">
                                     {provider.mainData.hourlyRate ||
                                       provider.mainData.monthlyPrice}{" "}
-                                    PLN
+                                    USD
                                   </div>
                                   {provider.type !== "careHome" && (
                                     <div className="flex items-center text-sm text-gray-500">

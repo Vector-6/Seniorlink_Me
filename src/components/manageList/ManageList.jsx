@@ -334,7 +334,7 @@ const ManageListPage = () => {
                 {messages["monthlypriceLabel"]}
               </h4>
               <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.monthlyPrice} PLN
+                {listing.mainData.monthlyPrice} USD
               </p>
             </div>
             <div className="sm:col-span-2">
@@ -418,7 +418,7 @@ const ManageListPage = () => {
                 {messages["hourlyrateLabel"]}
               </h4>
               <p className="mt-1 text-sm text-gray-900">
-                {listing.mainData.hourlyRate} PLN
+                {listing.mainData.hourlyRate} USD
               </p>
             </div>
             <div>
