@@ -1616,7 +1616,7 @@ const AddListingPage = ({ category = "" }) => {
                           label: messages["phoneLabel"],
                           name: "phone",
                           type: "tel",
-                          placeholder: "+48781909771"
+                          placeholder: "Phone number"
                         },
                         {
                           label: messages["addressLabel"],
