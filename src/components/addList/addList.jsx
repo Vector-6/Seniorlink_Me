@@ -25,6 +25,7 @@ const AddListingPage = ({ category = "" }) => {
     entryType: category,
     name: "",
     email: "",
+    countryCode: "+1",
     phone: "",
     address: "",
     city: "",
@@ -79,6 +80,222 @@ const AddListingPage = ({ category = "" }) => {
       websiteUrl: "",
     },
   };
+
+  const countryCodes = [
+    { code: "+1", label: "🇺🇸 United States (+1)" },
+    { code: "+44", label: "🇬🇧 United Kingdom (+44)" },
+    { code: "+91", label: "🇮🇳 India (+91)" },
+    { code: "+61", label: "🇦🇺 Australia (+61)" },
+    { code: "+81", label: "🇯🇵 Japan (+81)" },
+    { code: "+49", label: "🇩🇪 Germany (+49)" },
+    { code: "+33", label: "🇫🇷 France (+33)" },
+    { code: "+39", label: "🇮🇹 Italy (+39)" },
+    { code: "+34", label: "🇪🇸 Spain (+34)" },
+    { code: "+7", label: "🇷🇺 Russia (+7)" },
+    { code: "+86", label: "🇨🇳 China (+86)" },
+    { code: "+55", label: "🇧🇷 Brazil (+55)" },
+    { code: "+52", label: "🇲🇽 Mexico (+52)" },
+    { code: "+27", label: "🇿🇦 South Africa (+27)" },
+    { code: "+82", label: "🇰🇷 South Korea (+82)" },
+    { code: "+90", label: "🇹🇷 Turkey (+90)" },
+    { code: "+234", label: "🇳🇬 Nigeria (+234)" },
+    { code: "+62", label: "🇮🇩 Indonesia (+62)" },
+    { code: "+63", label: "🇵🇭 Philippines (+63)" },
+    { code: "+92", label: "🇵🇰 Pakistan (+92)" },
+    { code: "+880", label: "🇧🇩 Bangladesh (+880)" },
+    { code: "+20", label: "🇪🇬 Egypt (+20)" },
+    { code: "+98", label: "🇮🇷 Iran (+98)" },
+    { code: "+31", label: "🇳🇱 Netherlands (+31)" },
+    { code: "+46", label: "🇸🇪 Sweden (+46)" },
+    { code: "+47", label: "🇳🇴 Norway (+47)" },
+    { code: "+45", label: "🇩🇰 Denmark (+45)" },
+    { code: "+358", label: "🇫🇮 Finland (+358)" },
+    { code: "+41", label: "🇨🇭 Switzerland (+41)" },
+    { code: "+48", label: "🇵🇱 Poland (+48)" },
+    { code: "+420", label: "🇨🇿 Czechia (+420)" },
+    { code: "+43", label: "🇦🇹 Austria (+43)" },
+    { code: "+36", label: "🇭🇺 Hungary (+36)" },
+    { code: "+351", label: "🇵🇹 Portugal (+351)" },
+    { code: "+353", label: "🇮🇪 Ireland (+353)" },
+    { code: "+32", label: "🇧🇪 Belgium (+32)" },
+    { code: "+30", label: "🇬🇷 Greece (+30)" },
+    { code: "+40", label: "🇷🇴 Romania (+40)" },
+    { code: "+380", label: "🇺🇦 Ukraine (+380)" },
+    { code: "+421", label: "🇸🇰 Slovakia (+421)" },
+    { code: "+386", label: "🇸🇮 Slovenia (+386)" },
+    { code: "+386", label: "🇸🇮 Slovenia (+386)" },
+    { code: "+372", label: "🇪🇪 Estonia (+372)" },
+    { code: "+371", label: "🇱🇻 Latvia (+371)" },
+    { code: "+370", label: "🇱🇹 Lithuania (+370)" },
+    { code: "+357", label: "🇨🇾 Cyprus (+357)" },
+    { code: "+356", label: "🇲🇹 Malta (+356)" },
+    { code: "+995", label: "🇬🇪 Georgia (+995)" },
+    { code: "+994", label: "🇦🇿 Azerbaijan (+994)" },
+    { code: "+374", label: "🇦🇲 Armenia (+374)" },
+    { code: "+373", label: "🇲🇩 Moldova (+373)" },
+    { code: "+381", label: "🇷🇸 Serbia (+381)" },
+    { code: "+382", label: "🇲🇪 Montenegro (+382)" },
+    { code: "+383", label: "🇽🇰 Kosovo (+383)" },
+    { code: "+389", label: "🇲🇰 North Macedonia (+389)" },
+    { code: "+355", label: "🇦🇱 Albania (+355)" },
+    { code: "+212", label: "🇲🇦 Morocco (+212)" },
+    { code: "+213", label: "🇩🇿 Algeria (+213)" },
+    { code: "+216", label: "🇹🇳 Tunisia (+216)" },
+    { code: "+218", label: "🇱🇾 Libya (+218)" },
+    { code: "+249", label: "🇸🇩 Sudan (+249)" },
+    { code: "+254", label: "🇰🇪 Kenya (+254)" },
+    { code: "+255", label: "🇹🇿 Tanzania (+255)" },
+    { code: "+256", label: "🇺🇬 Uganda (+256)" },
+    { code: "+250", label: "🇷🇼 Rwanda (+250)" },
+    { code: "+237", label: "🇨🇲 Cameroon (+237)" },
+    { code: "+233", label: "🇬🇭 Ghana (+233)" },
+    { code: "+225", label: "🇨🇮 Ivory Coast (+225)" },
+    { code: "+226", label: "🇧🇫 Burkina Faso (+226)" },
+    { code: "+228", label: "🇹🇬 Togo (+228)" },
+    { code: "+229", label: "🇧🇯 Benin (+229)" },
+    { code: "+221", label: "🇸🇳 Senegal (+221)" },
+    { code: "+213", label: "🇩🇿 Algeria (+213)" },
+    { code: "+971", label: "🇦🇪 UAE (+971)" },
+    { code: "+966", label: "🇸🇦 Saudi Arabia (+966)" },
+    { code: "+965", label: "🇰🇼 Kuwait (+965)" },
+    { code: "+968", label: "🇴🇲 Oman (+968)" },
+    { code: "+973", label: "🇧🇭 Bahrain (+973)" },
+    { code: "+974", label: "🇶🇦 Qatar (+974)" },
+    { code: "+972", label: "🇮🇱 Israel (+972)" },
+    { code: "+962", label: "🇯🇴 Jordan (+962)" },
+    { code: "+961", label: "🇱🇧 Lebanon (+961)" },
+    { code: "+963", label: "🇸🇾 Syria (+963)" },
+    { code: "+964", label: "🇮🇶 Iraq (+964)" },
+    { code: "+970", label: "🇵🇸 Palestine (+970)" },
+    { code: "+94", label: "🇱🇰 Sri Lanka (+94)" },
+    { code: "+880", label: "🇧🇩 Bangladesh (+880)" },
+    { code: "+977", label: "🇳🇵 Nepal (+977)" },
+    { code: "+95", label: "🇲🇲 Myanmar (+95)" },
+    { code: "+66", label: "🇹🇭 Thailand (+66)" },
+    { code: "+60", label: "🇲🇾 Malaysia (+60)" },
+    { code: "+65", label: "🇸🇬 Singapore (+65)" },
+    { code: "+84", label: "🇻🇳 Vietnam (+84)" },
+    { code: "+855", label: "🇰🇭 Cambodia (+855)" },
+    { code: "+856", label: "🇱🇦 Laos (+856)" },
+    { code: "+62", label: "🇮🇩 Indonesia (+62)" },
+    { code: "+63", label: "🇵🇭 Philippines (+63)" },
+    { code: "+92", label: "🇵🇰 Pakistan (+92)" },
+    { code: "+98", label: "🇮🇷 Iran (+98)" },
+    { code: "+964", label: "🇮🇶 Iraq (+964)" },
+    { code: "+251", label: "🇪🇹 Ethiopia (+251)" },
+    { code: "+211", label: "🇸🇸 South Sudan (+211)" },
+    { code: "+213", label: "🇩🇿 Algeria (+213)" },
+    { code: "+216", label: "🇹🇳 Tunisia (+216)" },
+    { code: "+220", label: "🇬🇲 Gambia (+220)" },
+    { code: "+222", label: "🇲🇷 Mauritania (+222)" },
+    { code: "+223", label: "🇲🇱 Mali (+223)" },
+    { code: "+224", label: "🇬🇳 Guinea (+224)" },
+    { code: "+227", label: "🇳🇪 Niger (+227)" },
+    { code: "+230", label: "🇲🇺 Mauritius (+230)" },
+    { code: "+231", label: "🇱🇷 Liberia (+231)" },
+    { code: "+232", label: "🇸🇱 Sierra Leone (+232)" },
+    { code: "+234", label: "🇳🇬 Nigeria (+234)" },
+    { code: "+236", label: "🇨🇫 Central African Republic (+236)" },
+    { code: "+239", label: "🇸🇹 Sao Tome & Principe (+239)" },
+    { code: "+241", label: "🇬🇦 Gabon (+241)" },
+    { code: "+242", label: "🇨🇬 Congo (+242)" },
+    { code: "+243", label: "🇨🇩 DRC (+243)" },
+    { code: "+244", label: "🇦🇴 Angola (+244)" },
+    { code: "+245", label: "🇬🇼 Guinea-Bissau (+245)" },
+    { code: "+246", label: "🇮🇴 British Indian Ocean Territory (+246)" },
+    { code: "+247", label: "🇦🇨 Ascension Island (+247)" },
+    { code: "+248", label: "🇸🇨 Seychelles (+248)" },
+    { code: "+249", label: "🇸🇩 Sudan (+249)" },
+    { code: "+250", label: "🇷🇼 Rwanda (+250)" },
+    { code: "+251", label: "🇪🇹 Ethiopia (+251)" },
+    { code: "+252", label: "🇸🇴 Somalia (+252)" },
+    { code: "+253", label: "🇩🇯 Djibouti (+253)" },
+    { code: "+254", label: "🇰🇪 Kenya (+254)" },
+    { code: "+255", label: "🇹🇿 Tanzania (+255)" },
+    { code: "+256", label: "🇺🇬 Uganda (+256)" },
+    { code: "+257", label: "🇧🇮 Burundi (+257)" },
+    { code: "+258", label: "🇲🇿 Mozambique (+258)" },
+    { code: "+260", label: "🇿🇲 Zambia (+260)" },
+    { code: "+261", label: "🇲🇬 Madagascar (+261)" },
+    { code: "+263", label: "🇿🇼 Zimbabwe (+263)" },
+    { code: "+264", label: "🇳🇦 Namibia (+264)" },
+    { code: "+265", label: "🇲🇼 Malawi (+265)" },
+    { code: "+266", label: "🇱🇸 Lesotho (+266)" },
+    { code: "+267", label: "🇧🇼 Botswana (+267)" },
+    { code: "+268", label: "🇸🇿 Eswatini (+268)" },
+    { code: "+269", label: "🇰🇲 Comoros (+269)" },
+    { code: "+290", label: "🇸🇭 Saint Helena (+290)" },
+    { code: "+291", label: "🇪🇷 Eritrea (+291)" },
+    { code: "+297", label: "🇦🇼 Aruba (+297)" },
+    { code: "+298", label: "🇫🇴 Faroe Islands (+298)" },
+    { code: "+299", label: "🇬🇱 Greenland (+299)" },
+    { code: "+350", label: "🇬🇮 Gibraltar (+350)" },
+    { code: "+351", label: "🇵🇹 Portugal (+351)" },
+    { code: "+352", label: "🇱🇺 Luxembourg (+352)" },
+    { code: "+353", label: "🇮🇪 Ireland (+353)" },
+    { code: "+354", label: "🇮🇸 Iceland (+354)" },
+    { code: "+355", label: "🇦🇱 Albania (+355)" },
+    { code: "+356", label: "🇲🇹 Malta (+356)" },
+    { code: "+357", label: "🇨🇾 Cyprus (+357)" },
+    { code: "+358", label: "🇫🇮 Finland (+358)" },
+    { code: "+359", label: "🇧🇬 Bulgaria (+359)" },
+    { code: "+370", label: "🇱🇹 Lithuania (+370)" },
+    { code: "+371", label: "🇱🇻 Latvia (+371)" },
+    { code: "+372", label: "🇪🇪 Estonia (+372)" },
+    { code: "+373", label: "🇲🇩 Moldova (+373)" },
+    { code: "+374", label: "🇦🇲 Armenia (+374)" },
+    { code: "+375", label: "🇧🇾 Belarus (+375)" },
+    { code: "+376", label: "🇦🇩 Andorra (+376)" },
+    { code: "+377", label: "🇲🇨 Monaco (+377)" },
+    { code: "+378", label: "🇸🇲 San Marino (+378)" },
+    { code: "+380", label: "🇺🇦 Ukraine (+380)" },
+    { code: "+381", label: "🇷🇸 Serbia (+381)" },
+    { code: "+382", label: "🇲🇪 Montenegro (+382)" },
+    { code: "+383", label: "🇽🇰 Kosovo (+383)" },
+    { code: "+385", label: "🇭🇷 Croatia (+385)" },
+    { code: "+386", label: "🇸🇮 Slovenia (+386)" },
+    { code: "+387", label: "🇧🇦 Bosnia & Herzegovina (+387)" },
+    { code: "+389", label: "🇲🇰 North Macedonia (+389)" },
+    { code: "+420", label: "🇨🇿 Czechia (+420)" },
+    { code: "+421", label: "🇸🇰 Slovakia (+421)" },
+    { code: "+423", label: "🇱🇮 Liechtenstein (+423)" },
+    { code: "+501", label: "🇧🇿 Belize (+501)" },
+    { code: "+502", label: "🇬🇹 Guatemala (+502)" },
+    { code: "+503", label: "🇸🇻 El Salvador (+503)" },
+    { code: "+504", label: "🇭🇳 Honduras (+504)" },
+    { code: "+505", label: "🇳🇮 Nicaragua (+505)" },
+    { code: "+506", label: "🇨🇷 Costa Rica (+506)" },
+    { code: "+507", label: "🇵🇦 Panama (+507)" },
+    { code: "+508", label: "🇵🇲 Saint Pierre & Miquelon (+508)" },
+    { code: "+509", label: "🇭🇹 Haiti (+509)" },
+    { code: "+590", label: "🇬🇵 Guadeloupe (+590)" },
+    { code: "+591", label: "🇧🇴 Bolivia (+591)" },
+    { code: "+592", label: "🇬🇾 Guyana (+592)" },
+    { code: "+593", label: "🇪🇨 Ecuador (+593)" },
+    { code: "+594", label: "🇬🇫 French Guiana (+594)" },
+    { code: "+595", label: "🇵🇾 Paraguay (+595)" },
+    { code: "+596", label: "🇲🇶 Martinique (+596)" },
+    { code: "+597", label: "🇸🇷 Suriname (+597)" },
+    { code: "+598", label: "🇺🇾 Uruguay (+598)" },
+    { code: "+599", label: "🇧🇶 Caribbean Netherlands (+599)" },
+    { code: "+501", label: "🇧🇿 Belize (+501)" },
+    { code: "+502", label: "🇬🇹 Guatemala (+502)" },
+    { code: "+503", label: "🇸🇻 El Salvador (+503)" },
+    { code: "+504", label: "🇭🇳 Honduras (+504)" },
+    { code: "+505", label: "🇳🇮 Nicaragua (+505)" },
+    { code: "+506", label: "🇨🇷 Costa Rica (+506)" },
+    { code: "+507", label: "🇵🇦 Panama (+507)" },
+    { code: "+509", label: "🇭🇹 Haiti (+509)" },
+    { code: "+590", label: "🇬🇵 Guadeloupe (+590)" },
+    { code: "+591", label: "🇧🇴 Bolivia (+591)" },
+    { code: "+592", label: "🇬🇾 Guyana (+592)" },
+    { code: "+593", label: "🇪🇨 Ecuador (+593)" },
+    { code: "+594", label: "🇬🇫 French Guiana (+594)" },
+    { code: "+595", label: "🇵🇾 Paraguay (+595)" },
+    { code: "+596", label: "🇲🇶 Martinique (+596)" },
+    { code: "+597", label: "🇸🇷 Suriname (+597)" },
+    { code: "+598", label: "🇺🇾 Uruguay (+598)" },
+  ]
 
   useEffect(() => {
     if (!loading && !user.email) {
@@ -260,7 +477,7 @@ const AddListingPage = ({ category = "" }) => {
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = messages['emailvalidError'];
     if (!formData.phone) newErrors.phone = messages['phonerequriedError'];
-    else if (!/^\+(\d{1,4}[\s-]?)?(\d{9,15})$/.test(formData.phone.replace(/\s/g, "")))
+    else if (!/^(\d{1,4}[\s-]?)?(\d{9,15})$/.test(formData.phone.replace(/\s/g, "")))
       newErrors.phone = "Phone number is invalid. Enter your international format phone number"
     if (!formData.address.trim()) newErrors.address = messages['addressrequriedError'];
     if (!formData.city.trim()) newErrors.city = messages['cityrequiredError'];
@@ -404,6 +621,7 @@ const AddListingPage = ({ category = "" }) => {
         // Prepare data for Firestore
         const submissionData = {
           ...formData,
+          phone: formData.countryCode + formData.phone,
           photos: photoURLs,
           avatar: 0,
           createdAt: serverTimestamp(),
@@ -1412,26 +1630,61 @@ const AddListingPage = ({ category = "" }) => {
                           type: "text",
                           placeholder: "City"
                         },
-                      ].map(({ label, name, type, placeholder }) => (
-                        <div key={name}>
-                          <label
-                            htmlFor={name}
-                            className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
-                          >
-                            {label}
-                          </label>
-                          <input
-                            type={type}
-                            id={name}
-                            name={name}
-                            value={formData[name]}
-                            onChange={handleChange}
-                            placeholder={placeholder}
-                            className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] dark:focus:ring-[#3b9ede] focus:outline-none"
-                          />
-                          {renderError(name)}
-                        </div>
-                      ))}
+                      ].map(({ label, name, type, placeholder }) =>
+                        name === "phone" ? (
+                          <div key={name}>
+                            <label
+                              htmlFor={name}
+                              className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+                            >
+                              {label}
+                            </label>
+                            <div className="flex">
+                              <select
+                                name="countryCode"
+                                value={formData.countryCode}
+                                onChange={handleChange}
+                                className="rounded-l-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] dark:focus:ring-[#3B9EDE] focus:outline-none px-2"
+                                style={{ maxWidth: "110px" }}
+                              >
+                                {countryCodes.map(({ code, label }) => (
+                                  <option key={code} value={code}>{label}</option>
+                                ))}
+                              </select>
+                              <input
+                                type={type}
+                                id={name}
+                                name={name}
+                                value={formData[name]}
+                                onChange={handleChange}
+                                placeholder={placeholder}
+                                className="w-full px-4 py-3 rounded-r-lg border-t border-b border-r border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] dark:focus:ring-[#3B9EDE] focus:outline-none"
+                                style={{ borderLeft: "none" }}
+                              />
+                            </div>
+                            {renderError(name)}
+                          </div>
+                        ) : (
+                          <div key={name}>
+                            <label
+                              htmlFor={name}
+                              className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+                            >
+                              {label}
+                            </label>
+                            <input
+                              type={type}
+                              id={name}
+                              name={name}
+                              value={formData[name]}
+                              onChange={handleChange}
+                              placeholder={placeholder}
+                              className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] dark:focus:ring-[#3B9EDE] focus:outline-none"
+                            />
+                            {renderError(name)}
+                          </div>
+                        )
+                      )}
                     </div>
                   </div>
 
