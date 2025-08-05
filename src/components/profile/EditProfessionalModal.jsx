@@ -320,7 +320,7 @@ export default function EditProfessionalModal({
                   type="text"
                   id="caregiver.telegram"
                   name="caregiver.telegram"
-                  placeholder="https://t.me/..."
+                  placeholder=""
                   value={fields.caregiver.telegram}
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] outline-none"
@@ -461,7 +461,7 @@ export default function EditProfessionalModal({
                   type="text"
                   id="nurse.telegram"
                   name="nurse.telegram"
-                  placeholder="https://t.me/..."
+                  placeholder=""
                   value={fields.nurse.telegram}
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] outline-none"
@@ -602,7 +602,7 @@ export default function EditProfessionalModal({
                   type="text"
                   id="volunteer.telegram"
                   name="volunteer.telegram"
-                  placeholder="https://t.me/..."
+                  placeholder=""
                   value={fields.volunteer.telegram}
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] outline-none"
@@ -697,7 +697,7 @@ export default function EditProfessionalModal({
                   type="text"
                   id="transport.telegram"
                   name="transport.telegram"
-                  placeholder="https://t.me/..."
+                  placeholder=""
                   value={fields.transport.telegram}
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] outline-none"

@@ -1192,7 +1192,7 @@ const AddListingPage = ({ category = "" }) => {
                   type="text"
                   id="volunteer.telegram"
                   name="volunteer.telegram"
-                  placeholder="https://t.me/..."
+                  placeholder=""
                   value={formData.volunteer.telegram}
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] outline-none"
@@ -1287,7 +1287,7 @@ const AddListingPage = ({ category = "" }) => {
                   type="text"
                   id="transport.telegram"
                   name="transport.telegram"
-                  placeholder="https://t.me/..."
+                  placeholder=""
                   value={formData.transport.telegram}
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#206645] outline-none"
