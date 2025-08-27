@@ -40,7 +40,7 @@ import DeleteConfirmModal from "./DeleteConfirmModal";
 import EditProfessionalModal from "./EditProfessionalModal";
 import EditPhotosModal from "./EditPhotosModal";
 
-export default function ProfileComponent() {
+const ProfileComponent = ({ id }) => {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
   const [userData, setUserData] = useState(null);
@@ -54,15 +54,23 @@ export default function ProfileComponent() {
   const [openDeleteReviewModal, setOpenDeleteReviewModal] = useState(false);
   const [openProfessionalDetail, setOpenProfessionalDetail] = useState(false);
   const [openPhotosModal, setOpenPhotosModal] = useState(false);
+  const [listId, setListId] = useState(id);
 
   useEffect(() => {
     const fetchUser = async () => {
+      // Convert listId from URL style (e.g., with %20, %2F, etc.) to normal string
+      let normalizedListId = decodeURIComponent(listId);
+      setListId(normalizedListId);
+
       if (user?.email) {
         try {
-          const userDocRef = doc(db, "lists", user.email);
+          const userDocRef = doc(db, "lists", listId);
           const userDocSnap = await getDoc(userDocRef);
+          console.log("listId", listId);
           console.log("User data fetched:", userDocSnap.data());
           if (userDocSnap.exists()) {
+            console.log("listId", listId);
+            console.log("User data fetched:", userDocSnap.data());
             setUserData(userDocSnap.data());
           }
         } catch (error) {
@@ -71,7 +79,7 @@ export default function ProfileComponent() {
       }
     };
     fetchUser();
-  }, [user]);
+  }, [user, listId]);
 
   useEffect(() => {
     if (!loading && !user.email) {
@@ -88,7 +96,7 @@ export default function ProfileComponent() {
 
   const updateAvatar = async (newAvatarIndex) => {
     try {
-      const userDocRef = doc(db, "lists", user.email);
+      const userDocRef = doc(db, "lists", listId);
       await updateDoc(userDocRef, {
         avatar: newAvatarIndex,
       });
@@ -103,7 +111,7 @@ export default function ProfileComponent() {
 
   const handleEditProfileSave = async (updatedFields) => {
     try {
-      const userDocRef = doc(db, "lists", user.email);
+      const userDocRef = doc(db, "lists", listId);
       await updateDoc(userDocRef, {
         ...updatedFields,
       });
@@ -120,7 +128,7 @@ export default function ProfileComponent() {
 
   const handleEditDescriptionSave = async (newDescription) => {
     try {
-      const userDocRef = doc(db, "lists", user.email);
+      const userDocRef = doc(db, "lists", listId);
       await updateDoc(userDocRef, {
         description: newDescription,
       });
@@ -137,7 +145,7 @@ export default function ProfileComponent() {
 
   const handleEditReview = async (newReview) => {
     try {
-      const userDocRef = doc(db, "lists", user.email);
+      const userDocRef = doc(db, "lists", listId);
       await updateDoc(userDocRef, {
         reviews: [...userData.reviews, newReview],
       });
@@ -164,7 +172,7 @@ export default function ProfileComponent() {
 
   const handleDeleteReview = async (index) => {
     try {
-      const userDocRef = doc(db, "lists", user.email);
+      const userDocRef = doc(db, "lists", listId);
 
       // Create a new array without the deleted review (do NOT use splice here)
       const newReviews = userData.reviews.filter((_, i) => i !== index);
@@ -186,7 +194,7 @@ export default function ProfileComponent() {
 
   const handleEditProfessionalDetail = async (newUserData) => {
     try {
-      const userDocRef = doc(db, "lists", user.email);
+      const userDocRef = doc(db, "lists", listId);
 
       await updateDoc(userDocRef, {
         ...newUserData,
@@ -256,9 +264,8 @@ export default function ProfileComponent() {
     Array.from({ length: 5 }, (_, i) => (
       <Star
         key={i}
-        className={`w-4 h-4 ${
-          i < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-        }`}
+        className={`w-4 h-4 ${i < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+          }`}
       />
     ));
 
@@ -317,7 +324,7 @@ export default function ProfileComponent() {
                     href={userData[userData.entryType].telegram}
                     className="font-semibold text-[#206645] hover:underline"
                   >
-                   WhatsApp
+                    WhatsApp
                   </a>
                 </div>
               </div>
@@ -781,11 +788,10 @@ export default function ProfileComponent() {
                       <button
                         key={index}
                         onClick={() => setActivePhotoIndex(index)}
-                        className={`aspect-square rounded-md overflow-hidden border-2 transition-colors ${
-                          activePhotoIndex === index
+                        className={`aspect-square rounded-md overflow-hidden border-2 transition-colors ${activePhotoIndex === index
                             ? "border-[#206645]"
                             : "border-gray-200 hover:border-gray-300"
-                        }`}
+                          }`}
                       >
                         <Image
                           src={photo || "/placeholder.svg"}
@@ -920,4 +926,6 @@ export default function ProfileComponent() {
       </div>
     </div>
   );
-}
+};
+
+export default ProfileComponent;

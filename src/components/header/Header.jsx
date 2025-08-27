@@ -140,14 +140,14 @@ const Header = () => {
                       </span>
                     </Link>
 
-                    {user.setList ? (
+                    {user.setList && user.email !== "plantilo@proton.me" ? (
                       <Link
-                        href="/profile"
+                        href={`/profile/${user.id}`}
                         className="flex items-center gap-2 px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
                       >
                         <User size={16} className="text-[#0077C8]" />
                         <span>
-                          {messages["profileTitle"]}({user.role})
+                          {messages["profileTitle"]}
                         </span>
                       </Link>
                     ) : (

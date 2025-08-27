@@ -1028,7 +1028,7 @@ const ManageListPage = () => {
                           </button>
 
                           <button
-                            onClick={() => openEditModal(listing)}
+                            onClick={() => router.push(`/profile/${listing.id}`)}
                             className="flex items-center space-x-1 text-blue-600 hover:text-blue-900"
                             title="Edit"
                           >

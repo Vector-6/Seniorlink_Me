@@ -47,7 +47,7 @@ const ServicesPageMainSection = () => {
             {messages['aboutusmainContent']}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            {user.setList?<Link href="/profile" className="inline-flex items-center px-6 py-3 bg-[#206645] hover:bg-[#185536] text-white font-medium rounded-lg transition-colors duration-300">
+            {user.setList?<Link href={`/profile/${user.id}`} className="inline-flex items-center px-6 py-3 bg-[#206645] hover:bg-[#185536] text-white font-medium rounded-lg transition-colors duration-300">
               {messages['profileTitle']}
             </Link>:
             <Link href="/add-list/caregiver" className="inline-flex items-center px-6 py-3 bg-[#206645] hover:bg-[#185536] text-white font-medium rounded-lg transition-colors duration-300">

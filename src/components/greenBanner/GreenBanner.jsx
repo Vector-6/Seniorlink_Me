@@ -35,7 +35,7 @@ const GreenBanner = () => {
                 {messages['bannerContent']}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                {user.setList?<Link href="/profile" className="inline-flex items-center justify-center px-6 py-3 bg-white text-[#206645] font-medium rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                {user.setList?<Link href={`/profile/${user.id}`} className="inline-flex items-center justify-center px-6 py-3 bg-white text-[#206645] font-medium rounded-lg hover:bg-gray-100 transition-colors duration-300">
                   {messages['profileTitle']}
                 </Link>:
                 <Link href="/add-list/caregiver" className="inline-flex items-center justify-center px-6 py-3 bg-white text-[#206645] font-medium rounded-lg hover:bg-gray-100 transition-colors duration-300">

@@ -24,7 +24,7 @@ const AddListingPage = ({ category = "" }) => {
   const initialFormData = {
     entryType: category,
     name: "",
-    email: "",
+    email: user.email === "plantilo@proton.me" ? "" : user.email,
     countryCode: "+1",
     phone: "",
     address: "",
@@ -627,15 +627,19 @@ const AddListingPage = ({ category = "" }) => {
         };
 
         // Add document to Firestore
-        await setDoc(doc(db, "lists", user.email), submissionData);
+        await addDoc(collection(db, "lists"), submissionData);
         await updateDoc(doc(db, "users", user.email), {
           setList: true,
           role: formData.entryType, // Update user role based on entry type
         });
 
-        setSubmitSuccess(true);
-        switchRole(formData.entryType); // Update user context with new role
-        switchAvatar(photoURLs[0]); // Set first photo as avatar
+        if(user.email !== "plantilo@proton.me") {
+          setSubmitSuccess(true);
+          switchRole(formData.entryType); // Update user context with new role
+          switchAvatar(photoURLs[0]); // Set first photo as avatar
+        } else {
+          setSubmitSuccess(true);
+        }
         setFormData(initialFormData); // Reset form data
         setPhotos([]);
         setPhotoPreview([]);
@@ -645,7 +649,11 @@ const AddListingPage = ({ category = "" }) => {
       } finally {
         setIsSubmitting(false);
         switchList(true); // Update user context to reflect list submission
-        router.push("/");
+        if(user.email !== "plantilo@proton.me") {
+          router.push("/");
+        } else {
+          router.push("/admin");
+        }
       }
     }
   };
@@ -1604,12 +1612,6 @@ const AddListingPage = ({ category = "" }) => {
                           name: "name",
                           type: "text",
                           placeholder: "Full Name"
-                        },
-                        {
-                          label: messages["emailLabel"],
-                          name: "email",
-                          type: "text",
-                          placeholder: "Email"
                         },
                         {
                           label: messages["phoneLabel"],

@@ -7,7 +7,8 @@ export const metadata = {
     "Find the perfect care solution for your loved ones. Search through verified care homes, caregivers, and support services.",
 };
 
-export default function MyProfile() {
+export default function MyProfile({ params }) {
+  const { id } = params;
   return (
     <>
       <Toaster
@@ -37,7 +38,7 @@ export default function MyProfile() {
           },
         }}
       />
-      <ProfileComponent />
+      <ProfileComponent id={id} />
     </>
   );
 }
