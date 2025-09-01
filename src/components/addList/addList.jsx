@@ -472,9 +472,6 @@ const AddListingPage = ({ category = "" }) => {
     if (!formData.entryType)
       newErrors.entryType = messages['entrytypeError'];
     if (!formData.name.trim()) newErrors.name = messages['namerequiredError'];
-    if (!formData.email) newErrors.email = messages['emailrequiredError'];
-    else if (!/\S+@\S+\.\S+/.test(formData.email))
-      newErrors.email = messages['emailvalidError'];
     if (!formData.phone) newErrors.phone = messages['phonerequriedError'];
     else if (!/^(\d{1,4}[\s-]?)?(\d{9,15})$/.test(formData.phone.replace(/\s/g, "")))
       newErrors.phone = "Phone number is invalid. Enter your international format phone number"

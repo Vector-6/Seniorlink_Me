@@ -54,12 +54,12 @@ const ManageListPage = () => {
         // Combine data from both collections
         const data = querySnapshot1.docs.map((doc) => {
           const userDoc = querySnapshot2.docs.find(
-            (user) => user.id === doc.id
+            (user) => user.id === doc.data().email
           );
           if (!userDoc) return null; // Skip if user not found
           return {
             id: doc.id,
-            status: userDoc.data().status,
+            status: userDoc?.data().status || "approved",
             type: doc.data().entryType,
             name: doc.data().name,
             contactEmail: doc.data().email,
