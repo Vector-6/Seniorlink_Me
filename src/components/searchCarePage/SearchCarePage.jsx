@@ -48,22 +48,26 @@ const SearchCare = ({ category = "all" }) => {
     const fetchListings = async () => {
       try {
         setIsLoading(true);
-        const usersRef = collection(db, "users");
-        const q = query(usersRef, where("status", "==", "approved"));
-        const querySnapshotUser = await getDocs(q);
+        
+        const listsRef = collection(db, "lists");
+        const listsSnapshot = await getDocs(listsRef);
+        // For each list, check if email is "" or the user with that email has status "approved"
+        const filteredListDocs = [];
+        for (const listDoc of listsSnapshot.docs) {
+          const listData = listDoc.data();
+          if (!listData.email || listData.email === "") {
+            filteredListDocs.push(listDoc);
+          } else {
+            // Check user status
+            const userRef = doc(db, "users", listData.email);
+            const userSnap = await getDoc(userRef);
+            if (userSnap.exists() && userSnap.data().status === "approved") {
+              filteredListDocs.push(listDoc);
+            }
+          }
+        }
 
-        // Get document references for each approved user
-        const docRefs = querySnapshotUser.docs.map((userdoc) =>
-          doc(db, "lists", userdoc.id)
-        );
-
-        // Fetch all documents data
-        const docSnaps = await Promise.all(
-          docRefs.map((docRef) => getDoc(docRef))
-        );
-        console.log("Document Snapshots", docSnaps);
-
-        const data = docSnaps
+        const data = filteredListDocs
           .map((docSnap) => {
             if (!docSnap.exists()) return null;
             const docData = docSnap.data();
