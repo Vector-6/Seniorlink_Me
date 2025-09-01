@@ -56,7 +56,7 @@ const ManageListPage = () => {
           const userDoc = querySnapshot2.docs.find(
             (user) => user.id === doc.data().email
           );
-          if (!userDoc) return null; // Skip if user not found
+          // if (!userDoc) return null; // Skip if user not found
           return {
             id: doc.id,
             status: userDoc?.data().status || "approved",
