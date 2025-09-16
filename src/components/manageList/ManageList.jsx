@@ -133,16 +133,16 @@ const ManageListPage = () => {
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
   // Handle status change
-  const handleStatusChange = async (listingId, newStatus) => {
+  const handleStatusChange = async (userId, listingId, newStatus) => {
     const updatedListings = listings.map((listing) =>
       listing.id === listingId ? { ...listing, status: newStatus } : listing
     );
-
-    const userDocRef = doc(db, "users", listingId);
+    console.log(userId);
+    const userDocRef = doc(db, "users", userId);
     await updateDoc(userDocRef, {
       status: newStatus,
     });
-    toast.success(`${listingId} ${newStatus}!`);
+    toast.success(`${userId} ${newStatus}!`);
 
     setListings(updatedListings);
 
@@ -1052,7 +1052,7 @@ const ManageListPage = () => {
                           {listing.status === "pending" && (
                             <button
                               onClick={() =>
-                                handleStatusChange(listing.id, "approved")
+                                handleStatusChange(listing.contactEmail, listing.id, "approved")
                               }
                               className="flex items-center space-x-1 text-green-600 hover:text-green-900"
                               title="Approve"
