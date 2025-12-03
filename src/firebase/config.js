@@ -7,13 +7,13 @@ import { initializeApp } from "firebase/app";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyDdsO8XoPTby35S1T3swVUV6sjUzVMSlf4",
+  apiKey: "xxxxxxxxxxxxxxxxxxxxxxxxx",
   authDomain: "senior-link.firebaseapp.com",
   projectId: "senior-link",
   storageBucket: "senior-link.firebasestorage.app",
-  messagingSenderId: "815358619308",
-  appId: "1:815358619308:web:67b19c9b9cf456af3d7909",
-  measurementId: "G-W2799HJJPP"
+  messagingSenderId: "xxxxxxxxxx",
+  appId: "xxxxxxxxxxxxxxxx",
+  measurementId: "xxxxxxxxx"
 };
 
 // Initialize Firebase
